@@ -1,0 +1,62 @@
+# Laravel .gitignore
+
+# Compiled assets
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+
+# Environment files
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+
+# IDE files
+/.idea
+/.vscode
+/.fleet
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+/storage/logs/*.log
+/storage/framework/sessions/*
+/storage/framework/cache/*
+/storage/framework/views/*
+
+# Cache
+/bootstrap/cache/*.php
+
+# Testing
+/coverage
+/.phpunit.result.cache
+/.phpunit.cache
+
+# Temporary files
+*.tmp
+*.temp
+
+# WhatsApp sessions
+/storage/whatsapp-sessions/*
+!/storage/whatsapp-sessions/.gitkeep
+
+# QR codes
+/storage/whatsapp-qr/*
+!/storage/whatsapp-qr/.gitkeep
+node_modules

@@ -1,0 +1,11 @@
+HTTP/1.1 302 Found
+Host: 127.0.0.1:8001
+Connection: close
+X-Powered-By: PHP/8.3.6
+Cache-Control: no-cache, private
+Date: Wed, 22 Oct 2025 08:56:31 GMT
+Location: http://127.0.0.1:8001
+Content-Type: text/html; charset=utf-8
+Set-Cookie: XSRF-TOKEN=eyJpdiI6InZnOUtPWWJ2OVo5L3RSS2JUcnZlUEE9PSIsInZhbHVlIjoiTnZUcGhLRmc1dC95bWtGNHZ6TVdBWnlFb0dKRk84V3FQZGg5M25RVmlkWFNwek1QYnQ3dUp6VkJESDF5dTJUOVc3aDQ3OVljQWtLZ1NlazVFSnBNZzJRaWdzai9obzltTGFzUXlyQ2JwVCsrcFhsVW11bGdVWm1VSVp2NWRhQ1kiLCJtYWMiOiI2NWJmM2Q1NjRkNGVkNjdmYmZkZDJiODhmYjU2NDkwMzYzNWQ0ZDg5MTdjOThhZGY0MjQ1OWE2N2Q1MTg5Zjg3IiwidGFnIjoiIn0%3D; expires=Wed, 22 Oct 2025 10:56:31 GMT; Max-Age=7200; path=/; samesite=lax
+Set-Cookie: bis_monitoring_system_session=eyJpdiI6Ii9uU3ZsWmxxVjlhRkFDSEhqU3pnMnc9PSIsInZhbHVlIjoiMUp4aWRrSHk4SGFwWmp2aGNERTRMR2VGR2FDalMxbUM1ZFRuOU16L0sxZFlGTzRpRWNkd2ZqeWZQWWJiZ3dESUx1NGxuQmhRVW1xMkMrSUtnZnJDbWNQQUEyUFYxOWZ1Q3hla2RScFh2eDdkanFwUkZnd0U3QjFmU2llV1NlSWEiLCJtYWMiOiJkMzVhM2U2NjdjMjQxMzJmMzkyNDNmNDhmMTlhMmFhYzMyMTVmM2ViYTBkMGZlNjM1NjBlMjg4NmIzYzRjYTNiIiwidGFnIjoiIn0%3D; expires=Wed, 22 Oct 2025 10:56:31 GMT; Max-Age=7200; path=/; httponly; samesite=lax
+

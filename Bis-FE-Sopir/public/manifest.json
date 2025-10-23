@@ -1,0 +1,91 @@
+{
+  "name": "GPS Tracking Sopir - Sistem Tracking Bus",
+  "short_name": "GPS Sopir",
+  "description": "Aplikasi GPS tracking untuk sopir bus real-time",
+  "start_url": "/sopir",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "144x144",
+      "type": "image/png"
+    },
+  
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "96x96",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "36x36",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["transportation", "navigation", "business"],
+  "lang": "id",
+  "dir": "ltr",
+  "screenshots": [
+    {
+      "src": "/screenshot-mobile.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mulai GPS Tracking",
+      "short_name": "GPS",
+      "description": "Mulai tracking GPS otomatis",
+      "url": "/sopir?action=start",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Status Sopir",
+      "short_name": "Status",
+      "description": "Lihat status dan lokasi terakhir",
+      "url": "/sopir?action=status",
+      "icons": [
+        {
+          "src": "/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}
