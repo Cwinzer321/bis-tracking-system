@@ -10,13 +10,13 @@ class DriverLocation extends Model
     use HasFactory;
 
     protected $table = 'driver_locations';
+    public $timestamps = false;
 
     protected $fillable = [
         'id_sopir',
         'id_tracking',
         'latitude',
         'longitude',
-        'speed',
         'is_moving',
         'timestamp',
         'address',
@@ -27,7 +27,6 @@ class DriverLocation extends Model
         'timestamp' => 'datetime',
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
-        'speed' => 'decimal:2',
     ];
 
     // Relationship dengan Sopir

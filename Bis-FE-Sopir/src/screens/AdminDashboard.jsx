@@ -265,7 +265,13 @@ const AdminDashboard = ({ onLogout }) => {
         title={pageTitle} 
         description={pageDescription} 
       />
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-green-50 flex">
+      <div style={{ 
+        height: '100vh', 
+        overflow: 'hidden', 
+        position: 'relative',
+        background: 'linear-gradient(to bottom right, #f9fafb, #ecfdf5)',
+        display: 'flex'
+      }}>
       {/* Mobile Overlay */}
       {sidebarOpen && (
         <div 
@@ -275,9 +281,21 @@ const AdminDashboard = ({ onLogout }) => {
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-lg border-r border-gray-200 flex flex-col transform transition-transform duration-300 ease-in-out ${
+      <aside className={`flex flex-col transform transition-transform duration-300 ease-in-out ${
         sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      }`}>
+      }`} style={{ 
+        position: 'fixed', 
+        top: 0, 
+        left: 0, 
+        height: '100vh',
+        width: '16rem',
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        zIndex: 50,
+        backgroundColor: 'white',
+        boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+        borderRight: '1px solid #e5e7eb'
+      }}>
         {/* Sidebar Header */}
         <div className="p-6 border-b border-gray-200">
           <h1 className="text-xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
@@ -342,9 +360,16 @@ const AdminDashboard = ({ onLogout }) => {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col ml-0 lg:ml-64">
+      <div style={{ 
+        height: '100vh', 
+        overflow: 'hidden', 
+        width: 'calc(100% - 16rem)',
+        marginLeft: '16rem',
+        display: 'flex',
+        flexDirection: 'column'
+      }}>
         {/* Top Header */}
-        <header className="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200 px-6 py-4">
+        <header className="bg-white/80 backdrop-blur-sm shadow-sm border-b border-gray-200 px-6 py-4 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               {/* Mobile Menu Button */}
@@ -396,7 +421,12 @@ const AdminDashboard = ({ onLogout }) => {
         </header>
 
       {/* Main Content */}
-        <main className="flex-1 p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto">
+        <main style={{ 
+          flex: 1, 
+          padding: '1.5rem',
+          overflowY: 'auto',
+          minHeight: 0
+        }}>
         {activeTab === 'overview' && (
           <div className="space-y-6">
             {/* Stats Cards */}

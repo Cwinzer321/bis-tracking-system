@@ -108,6 +108,7 @@ class PublicController extends Controller
                 'longitude' => $request->longitude,
                 'address' => $request->address,
                 'is_moving' => true,
+                'timestamp' => now(),
             ]);
 
             return response()->json([
@@ -140,7 +141,6 @@ class PublicController extends Controller
             $validator = \Validator::make($request->all(), [
                 'latitude' => 'required|numeric|between:-90,90',
                 'longitude' => 'required|numeric|between:-180,180',
-                'speed' => 'nullable|numeric|min:0',
                 'address' => 'nullable|string',
             ]);
 
@@ -180,9 +180,9 @@ class PublicController extends Controller
                 'id_tracking' => $tracking->id_tracking,
                 'latitude' => $request->latitude,
                 'longitude' => $request->longitude,
-                'speed' => $request->speed,
                 'address' => $request->address,
                 'is_moving' => $isMoving,
+                'timestamp' => now(),
             ]);
 
             // Update sopir status based on movement

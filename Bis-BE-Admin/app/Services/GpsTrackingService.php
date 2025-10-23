@@ -14,7 +14,7 @@ class GpsTrackingService
     /**
      * Update GPS location for bus and driver
      */
-    public function updateLocation($busId, $sopirId, $latitude, $longitude, $speed = null, $heading = null)
+    public function updateLocation($busId, $sopirId, $latitude, $longitude, $heading = null)
     {
         try {
             // Create tracking record
@@ -23,17 +23,13 @@ class GpsTrackingService
                 'sopir_id' => $sopirId,
                 'latitude' => $latitude,
                 'longitude' => $longitude,
-                'speed' => $speed,
                 'heading' => $heading,
                 'status' => 'beroperasi',
                 'timestamp' => now(),
                 'keterangan' => 'GPS update'
             ]);
 
-            // Check for violations
-            $this->checkViolations($tracking);
-
-            // Check for restricted zones
+            // Check for restricted zones only (no speed violations)
             $this->checkRestrictedZones($tracking);
 
             return $tracking;
@@ -43,28 +39,6 @@ class GpsTrackingService
         }
     }
 
-    /**
-     * Check for speed violations
-     */
-    private function checkViolations($tracking)
-    {
-        $speedLimit = 60; // km/h
-        $speed = $tracking->speed;
-
-        if ($speed && $speed > $speedLimit) {
-            Violation::create([
-                'bus_id' => $tracking->bus_id,
-                'sopir_id' => $tracking->sopir_id,
-                'jenis_pelanggaran' => 'Kecepatan Berlebihan',
-                'deskripsi' => "Kecepatan {$speed} km/h melebihi batas {$speedLimit} km/h",
-                'latitude' => $tracking->latitude,
-                'longitude' => $tracking->longitude,
-                'status' => 'terdeteksi',
-                'tingkat_keparahan' => $speed > 80 ? 'berat' : ($speed > 70 ? 'sedang' : 'ringan'),
-                'waktu_kejadian' => $tracking->waktu_mulai
-            ]);
-        }
-    }
 
     /**
      * Check if bus is in restricted zone

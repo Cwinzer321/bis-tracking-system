@@ -10,9 +10,15 @@ const MainDashboard = () => {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [showProfileForm, setShowProfileForm] = useState(false);
+  const [showGpsForm, setShowGpsForm] = useState(false);
   const [profileData, setProfileData] = useState({
     nama_sopir: '',
     id_driver: '',
+    plat_nomor_bus: '',
+    no_wa: ''
+  });
+  const [gpsFormData, setGpsFormData] = useState({
+    nama_sopir: '',
     plat_nomor_bus: '',
     no_wa: ''
   });
@@ -36,7 +42,16 @@ const MainDashboard = () => {
       if (data.success) {
         setSopir(data.sopir);
         setTracking(data.tracking);
-        setLocation(data.latest_location);
+        // Convert string coordinates to numbers
+        if (data.latest_location) {
+          setLocation({
+            ...data.latest_location,
+            latitude: parseFloat(data.latest_location.latitude),
+            longitude: parseFloat(data.latest_location.longitude)
+          });
+        } else {
+          setLocation(null);
+        }
         setIsOnline(data.is_online);
         setIsMoving(data.is_moving);
         
@@ -77,6 +92,45 @@ const MainDashboard = () => {
     }
   };
 
+  const handleGpsFormSubmit = (e) => {
+    e.preventDefault();
+    
+    // Validasi form
+    if (!gpsFormData.nama_sopir.trim()) {
+      setError('Nama Supir harus diisi');
+      return;
+    }
+    if (!gpsFormData.plat_nomor_bus.trim()) {
+      setError('Plat Nomor Bus harus diisi');
+      return;
+    }
+    if (!gpsFormData.no_wa.trim()) {
+      setError('Nomor WhatsApp harus diisi');
+      return;
+    }
+
+    // Validasi format nomor WA
+    const waRegex = /^(\+62|62|0)[0-9]{9,13}$/;
+    if (!waRegex.test(gpsFormData.no_wa.replace(/\s/g, ''))) {
+      setError('Format nomor WhatsApp tidak valid');
+      return;
+    }
+
+    // Update profile data dan lanjutkan aktivasi GPS
+    setProfileData(prev => ({
+      ...prev,
+      nama_sopir: gpsFormData.nama_sopir,
+      plat_nomor_bus: gpsFormData.plat_nomor_bus,
+      no_wa: gpsFormData.no_wa
+    }));
+    
+    setShowGpsForm(false);
+    setError('');
+    
+    // Lanjutkan aktivasi GPS
+    handleActivateGPS();
+  };
+
   const handleActivateGPS = async () => {
     if (!navigator.geolocation) {
       setError('Geolocation tidak didukung oleh browser');
@@ -97,7 +151,10 @@ const MainDashboard = () => {
             body: JSON.stringify({
               latitude: position.coords.latitude,
               longitude: position.coords.longitude,
-              address: 'Lokasi saat ini'
+              address: 'Lokasi saat ini',
+              nama_sopir: gpsFormData.nama_sopir || profileData.nama_sopir,
+              plat_nomor_bus: gpsFormData.plat_nomor_bus || profileData.plat_nomor_bus,
+              no_wa: gpsFormData.no_wa || profileData.no_wa
             }),
           });
 
@@ -106,7 +163,14 @@ const MainDashboard = () => {
           if (data.success) {
             setSuccess('GPS berhasil diaktifkan');
             setIsOnline(true);
-            setSopir(prev => ({ ...prev, status_kerja: 'online', gps_active: true }));
+            setSopir(prev => ({ 
+              ...prev, 
+              status_kerja: 'online', 
+              gps_active: true,
+              nama_sopir: gpsFormData.nama_sopir || profileData.nama_sopir,
+              plat_nomor_bus: gpsFormData.plat_nomor_bus || profileData.plat_nomor_bus,
+              no_wa: gpsFormData.no_wa || profileData.no_wa
+            }));
             setTracking(data.tracking);
             startLocationTracking();
           } else {
@@ -123,6 +187,22 @@ const MainDashboard = () => {
         setLoading(false);
       }
     );
+  };
+
+  const handleGpsButtonClick = () => {
+    // Cek apakah data sudah lengkap
+    if (profileData.nama_sopir && profileData.plat_nomor_bus && profileData.no_wa) {
+      // Data sudah ada, langsung aktivasi GPS
+      handleActivateGPS();
+    } else {
+      // Data belum lengkap, tampilkan form
+      setShowGpsForm(true);
+      setGpsFormData({
+        nama_sopir: profileData.nama_sopir || '',
+        plat_nomor_bus: profileData.plat_nomor_bus || '',
+        no_wa: profileData.no_wa || ''
+      });
+    }
   };
 
   const handleDeactivateGPS = async () => {
@@ -169,7 +249,6 @@ const MainDashboard = () => {
                 body: JSON.stringify({
                   latitude: position.coords.latitude,
                   longitude: position.coords.longitude,
-                  speed: position.coords.speed,
                   address: 'Lokasi saat ini'
                 }),
               });
@@ -184,8 +263,8 @@ const MainDashboard = () => {
                   last_active_at: new Date().toISOString()
                 }));
                 setLocation({
-                  latitude: position.coords.latitude,
-                  longitude: position.coords.longitude,
+                  latitude: Number(position.coords.latitude),
+                  longitude: Number(position.coords.longitude),
                   address: 'Lokasi saat ini',
                   timestamp: new Date().toISOString()
                 });
@@ -414,7 +493,7 @@ const MainDashboard = () => {
               <div className="text-center">
                 {!isOnline ? (
                   <button
-                    onClick={handleActivateGPS}
+                    onClick={handleGpsButtonClick}
                     disabled={loading}
                     className="bg-primary-600 text-white px-8 py-4 rounded-lg hover:bg-primary-700 disabled:opacity-50 text-lg font-semibold"
                   >
@@ -435,13 +514,14 @@ const MainDashboard = () => {
                 <div className="mt-6 p-4 bg-gray-50 rounded-lg">
                   <h3 className="text-sm font-medium text-gray-600 mb-2">Lokasi Terakhir</h3>
                   <p className="text-sm text-gray-900">
-                    Lat: {location.latitude?.toFixed(6)}, Lng: {location.longitude?.toFixed(6)}
+                    Lat: {typeof location.latitude === 'number' ? location.latitude.toFixed(6) : location.latitude}, 
+                    Lng: {typeof location.longitude === 'number' ? location.longitude.toFixed(6) : location.longitude}
                   </p>
                   <p className="text-sm text-gray-600 mt-1">
-                    {location.address}
+                    {location.address || 'Alamat tidak tersedia'}
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
-                    Diperbarui: {new Date(location.timestamp).toLocaleString()}
+                    Diperbarui: {location.timestamp ? new Date(location.timestamp).toLocaleString() : 'Tidak tersedia'}
                   </p>
                 </div>
               )}
@@ -474,6 +554,75 @@ const MainDashboard = () => {
           </div>
         )}
       </div>
+
+      {/* GPS Form Modal */}
+      {showGpsForm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">Lengkapi Data Sebelum Mengaktifkan GPS</h3>
+              <p className="text-sm text-gray-600 mt-1">Isi data berikut untuk mengaktifkan GPS tracking</p>
+            </div>
+            <form onSubmit={handleGpsFormSubmit} className="p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Nama Supir *
+                </label>
+                <input
+                  type="text"
+                  value={gpsFormData.nama_sopir}
+                  onChange={(e) => setGpsFormData({...gpsFormData, nama_sopir: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  placeholder="Masukkan nama supir"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Plat Nomor Bus *
+                </label>
+                <input
+                  type="text"
+                  value={gpsFormData.plat_nomor_bus}
+                  onChange={(e) => setGpsFormData({...gpsFormData, plat_nomor_bus: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  placeholder="Contoh: B 1234 ABC"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Nomor WhatsApp *
+                </label>
+                <input
+                  type="text"
+                  value={gpsFormData.no_wa}
+                  onChange={(e) => setGpsFormData({...gpsFormData, no_wa: e.target.value})}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  placeholder="Contoh: 081234567890"
+                  required
+                />
+              </div>
+              <div className="flex space-x-3 pt-4">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="flex-1 bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 disabled:opacity-50 font-medium"
+                >
+                  {loading ? 'Mengaktifkan...' : 'Aktifkan GPS'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowGpsForm(false)}
+                  className="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-400 font-medium"
+                >
+                  Batal
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
