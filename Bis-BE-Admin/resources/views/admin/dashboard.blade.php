@@ -1,248 +1,272 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Admin Dashboard - BIS Tracking System</title>
+    <title>Dashboard Admin - Sistem Tracking BIS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .gradient-bg {
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-        }
         .sidebar-transition {
             transition: all 0.3s ease-in-out;
         }
+        body {
+            overflow: hidden;
+        }
+        .sidebar-fixed {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .header-fixed {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 256px;
+            z-index: 10;
+        }
+        .main-content-scrollable {
+            margin-left: 256px;
+            margin-top: 73px;
+            height: calc(100vh - 73px);
+            overflow-y: auto;
+        }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-50 min-h-screen">
     <div class="flex min-h-screen">
         <!-- Sidebar -->
-        <div id="sidebar" class="bg-white shadow-lg sidebar-transition w-64">
-            <div class="p-6">
-                <div class="flex items-center mb-8">
-                    <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center mr-3">
-                        <span class="text-white font-bold">🚌</span>
+        <div id="sidebar" class="bg-white shadow-lg sidebar-transition w-64 sidebar-fixed">
+            <div class="p-4">
+                <div class="flex items-center mb-6">
+                    <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mr-2">
+                        <span class="text-white text-lg font-bold">🚌</span>
                     </div>
-                    <h1 class="text-xl font-bold text-gray-900">BIS Admin</h1>
+                    <h1 class="text-lg font-bold text-gray-900">BIS Admin</h1>
                 </div>
                 
-                <nav class="space-y-2">
-                    <a href="/admin/dashboard" class="flex items-center px-4 py-3 text-gray-700 bg-green-50 border-r-4 border-green-600 rounded-lg">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <nav class="space-y-1">
+                    <a href="/admin/dashboard" class="flex items-center px-3 py-2 text-green-700 bg-green-50 border-r-3 border-green-600 rounded-md text-sm font-medium">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
                         </svg>
                         Dashboard
                     </a>
                     
-                    <a href="/admin/map" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/map" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
-                        Live Map
+                        Peta Langsung
                     </a>
                     
-                    <a href="/admin/vehicles" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/vehicles" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
                         </svg>
-                        Vehicles
+                        Kendaraan
                     </a>
                     
-                    <a href="/admin/violations" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/violations" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                         </svg>
-                        Violations
+                        Pelanggaran
                     </a>
                     
-                    <a href="/admin/reports" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/reports" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                         </svg>
-                        Reports
+                        Laporan
                     </a>
                     
-                    <a href="/admin/driver-monitoring" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/driver-monitoring" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                         </svg>
-                        Driver Monitor
+                        Monitor Sopir
                     </a>
                 </nav>
-            </div>
-            
-            <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-gray-200">
-                <div class="flex items-center">
-                    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mr-3">
-                        <span class="text-gray-600 font-bold text-sm">A</span>
-                    </div>
-                    <div>
-                        <p class="text-sm font-medium text-gray-900">Admin</p>
-                        <p class="text-xs text-gray-500">Administrator</p>
-                    </div>
-                </div>
-                <a href="/logout" class="mt-3 flex items-center px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-red-200 hover:border-red-300 w-fit">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                    </svg>
-                    Logout
-                </a>
             </div>
         </div>
 
         <!-- Main Content -->
         <div class="flex-1 flex flex-col">
             <!-- Top Header -->
-            <header class="bg-white shadow-sm border-b">
-                <div class="px-6 py-3">
+            <header class="bg-white shadow-sm border-b border-gray-200 header-fixed w-full">
+                <div class="px-4 py-3">
                     <div class="flex items-center justify-between">
-                    <div>
-                        <h1 class="text-xl font-bold text-gray-900">Dashboard</h1>
-                        <p class="text-sm text-gray-600">Monitoring sistem tracking bus real-time</p>
-                    </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-900">Dashboard</h1>
+                            <p class="text-xs text-gray-600 mt-0.5">Monitoring sistem tracking bus real-time</p>
+                        </div>
                         <div class="flex items-center space-x-4">
-                            <div class="text-sm text-gray-500">
+                            <div class="text-xs text-gray-600 font-medium">
                                 <span id="current-time"></span>
                             </div>
-                            <div class="flex items-center space-x-2">
-                                <div class="w-2 h-2 bg-green-500 rounded-full"></div>
-                                <span class="text-sm text-gray-600">System Online</span>
+                            <div class="flex items-center space-x-1.5 bg-green-50 px-2.5 py-1 rounded-full">
+                                <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                                <span class="text-xs text-green-700 font-medium">Sistem Online</span>
+                            </div>
+                            
+                            <!-- User Info & Logout -->
+                            <div class="flex items-center space-x-3 pl-4 border-l border-gray-200">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center">
+                                        <span class="text-white font-bold text-xs">A</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-medium text-gray-900">{{ Auth::user()->name ?? 'Admin' }}</p>
+                                        <p class="text-xs text-gray-500">Admin</p>
+                                    </div>
+                                </div>
+                                <form id="logout-form" method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="flex items-center px-3 py-1.5 text-xs text-white bg-red-500 hover:bg-red-600 rounded-md transition-colors" title="Keluar">
+                                        <svg class="w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                        </svg>
+                                        Keluar
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
                 </div>
             </header>
 
-
             <!-- Dashboard Content -->
-            <main class="flex-1 p-4">
+            <main class="flex-1 p-4 bg-gray-50 main-content-scrollable">
                 <!-- Statistics Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-                    <div class="bg-white rounded-lg shadow p-6">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow p-4 border-l-3 border-blue-500">
                         <div class="flex items-center">
-                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
-                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                                 </svg>
                             </div>
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">Total Sopir</p>
-                                <p class="text-2xl font-semibold text-gray-900" id="total-sopir">-</p>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-medium text-gray-600 mb-0.5">Total Sopir</p>
+                                <p class="text-2xl font-bold text-gray-900" id="total-sopir">0</p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow p-6">
+                    <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow p-4 border-l-3 border-green-500">
                         <div class="flex items-center">
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
-                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
                             </div>
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">Online</p>
-                                <p class="text-2xl font-semibold text-gray-900" id="online-sopir">-</p>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-medium text-gray-600 mb-0.5">Online</p>
+                                <p class="text-2xl font-bold text-gray-900" id="online-sopir">0</p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow p-6">
+                    <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow p-4 border-l-3 border-purple-500">
                         <div class="flex items-center">
-                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
-                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                                 </svg>
                             </div>
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">Bus Berjalan</p>
-                                <p class="text-2xl font-semibold text-gray-900" id="moving-bus">-</p>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-medium text-gray-600 mb-0.5">Bus Berjalan</p>
+                                <p class="text-2xl font-bold text-gray-900" id="moving-bus">0</p>
                             </div>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-lg shadow p-6">
+                    <div class="bg-white rounded-lg shadow-sm hover:shadow transition-shadow p-4 border-l-3 border-red-500">
                         <div class="flex items-center">
-                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
-                                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                                 </svg>
                             </div>
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">Berhenti Sembarangan</p>
-                                <p class="text-2xl font-semibold text-gray-900" id="pending-violations">-</p>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-medium text-gray-600 mb-0.5">Berhenti Sembarangan</p>
+                                <p class="text-2xl font-bold text-gray-900" id="pending-violations">0</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Sopir Locations -->
-                    <div class="bg-white rounded-lg shadow">
-                        <div class="px-6 py-4 border-b border-gray-200">
-                            <h2 class="text-lg font-semibold text-gray-900">Status Sopir Real-time</h2>
-                            <p class="text-sm text-gray-600 mt-1">Monitoring bus yang berjalan dan berhenti</p>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                    <!-- Status Sopir Real-time -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <div class="px-4 py-3 border-b border-gray-200 bg-green-50">
+                            <h2 class="text-base font-bold text-gray-900">Status Sopir Real-time</h2>
+                            <p class="text-xs text-gray-600 mt-0.5">Monitoring bus yang berjalan dan berhenti</p>
                         </div>
-                        <div class="p-6">
-                            <div id="sopir-locations" class="space-y-4">
-                                <p class="text-gray-500 text-center py-4">Loading...</p>
+                        <div class="p-4">
+                            <div id="sopir-locations" class="space-y-2 max-h-80 overflow-y-auto">
+                                <p class="text-gray-500 text-center py-6 text-sm">Memuat data...</p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Violations -->
-                    <div class="bg-white rounded-lg shadow">
-                        <div class="px-6 py-4 border-b border-gray-200">
-                            <h2 class="text-lg font-semibold text-gray-900">Pelanggaran Berhenti Sembarangan</h2>
-                            <p class="text-sm text-gray-600 mt-1">Bus yang berhenti terlalu lama (>5 menit)</p>
+                    <!-- Pelanggaran Berhenti Sembarangan -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <div class="px-4 py-3 border-b border-gray-200 bg-red-50">
+                            <h2 class="text-base font-bold text-gray-900">Pelanggaran Berhenti Sembarangan</h2>
+                            <p class="text-xs text-gray-600 mt-0.5">Bus yang berhenti terlalu lama (>5 menit)</p>
                         </div>
-                        <div class="p-6">
-                            <div id="violations" class="space-y-4">
-                                <p class="text-gray-500 text-center py-4">Loading...</p>
+                        <div class="p-4">
+                            <div id="violations" class="space-y-2 max-h-80 overflow-y-auto">
+                                <p class="text-gray-500 text-center py-6 text-sm">Memuat data...</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Quick Actions -->
-                <div class="mt-6 bg-white rounded-lg shadow p-4">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <a href="/admin/map" class="quick-action flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                <div class="bg-white rounded-lg shadow-sm p-4">
+                    <h3 class="text-base font-bold text-gray-900 mb-3">Aksi Cepat</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <a href="/admin/map" class="flex items-center p-3 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all group">
+                            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-blue-200 transition-colors flex-shrink-0">
                                 <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
                                 </svg>
                             </div>
-                            <div>
-                                <h4 class="font-medium text-gray-900">Live Map</h4>
-                                <p class="text-sm text-gray-600">Monitor lokasi real-time</p>
+                            <div class="min-w-0">
+                                <h4 class="font-semibold text-sm text-gray-900 group-hover:text-green-700">Peta Langsung</h4>
+                                <p class="text-xs text-gray-600">Pantau lokasi real-time</p>
                             </div>
                         </a>
                         
-                        <a href="/admin/violations" class="quick-action flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                        <a href="/admin/violations" class="flex items-center p-3 border border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 transition-all group">
+                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-red-200 transition-colors flex-shrink-0">
                                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                                 </svg>
                             </div>
-                            <div>
-                                <h4 class="font-medium text-gray-900">Violations</h4>
-                                <p class="text-sm text-gray-600">Lihat pelanggaran</p>
+                            <div class="min-w-0">
+                                <h4 class="font-semibold text-sm text-gray-900 group-hover:text-red-700">Pelanggaran</h4>
+                                <p class="text-xs text-gray-600">Lihat pelanggaran</p>
                             </div>
                         </a>
                         
-                        <a href="/admin/reports" class="quick-action flex items-center p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
-                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                        <a href="/admin/reports" class="flex items-center p-3 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition-all group">
+                            <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3 group-hover:bg-green-200 transition-colors flex-shrink-0">
                                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                                 </svg>
                             </div>
-                            <div>
-                                <h4 class="font-medium text-gray-900">Reports</h4>
-                                <p class="text-sm text-gray-600">Generate laporan</p>
+                            <div class="min-w-0">
+                                <h4 class="font-semibold text-sm text-gray-900 group-hover:text-green-700">Laporan</h4>
+                                <p class="text-xs text-gray-600">Buat laporan</p>
                             </div>
                         </a>
                     </div>
@@ -260,110 +284,227 @@
                 minute: '2-digit',
                 second: '2-digit'
             });
-            document.getElementById('current-time').textContent = timeString;
+            const timeElement = document.getElementById('current-time');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
         }
 
-        
+        // Global data storage
+        let dashboardData = null;
+
         // Load dashboard data
         async function loadDashboardData() {
             try {
-                const response = await fetch('/api/admin/dashboard');
+                // Use web route with session auth (not API route with token auth)
+                const response = await fetch('/admin/api/dashboard', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                console.log('Dashboard API Response Status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
                 const data = await response.json();
+                console.log('Dashboard API Data:', data);
                 
                 if (data.success) {
-                    document.getElementById('total-sopir').textContent = data.statistics.total_sopir || 0;
-                    document.getElementById('online-sopir').textContent = data.statistics.online_sopir || 0;
-                    document.getElementById('moving-bus').textContent = data.statistics.moving_bus || 0;
-                    document.getElementById('pending-violations').textContent = data.statistics.pending_violations || 0;
+                    dashboardData = data;
+                    
+                    // Update statistics
+                    const totalSopir = data.statistics?.total_sopir ?? 0;
+                    const onlineSopir = data.statistics?.online_sopir ?? 0;
+                    const movingBus = data.statistics?.moving_bus ?? 0;
+                    const pendingViolations = data.statistics?.pending_violations ?? 0;
+                    
+                    console.log('Updating statistics:', { totalSopir, onlineSopir, movingBus, pendingViolations });
+                    
+                    document.getElementById('total-sopir').textContent = totalSopir;
+                    document.getElementById('online-sopir').textContent = onlineSopir;
+                    document.getElementById('moving-bus').textContent = movingBus;
+                    document.getElementById('pending-violations').textContent = pendingViolations;
+                    
+                    // Update active sopir from dashboard data (always update, even if empty)
+                    if (data.active_sopir !== undefined) {
+                        updateSopirLocationsDisplay(data.active_sopir || []);
+                    } else {
+                        // Fallback: try to load separately
+                        loadSopirLocations();
+                    }
+                    
+                    // Update violations from dashboard data (always update, even if empty)
+                    if (data.recent_violations !== undefined) {
+                        updateViolationsDisplay(data.recent_violations || []);
+                    } else {
+                        // Fallback: try to load separately
+                        loadViolations();
+                    }
                 }
             } catch (error) {
                 console.error('Error loading dashboard data:', error);
+                // Set default values to 0 on error
+                document.getElementById('total-sopir').textContent = 0;
+                document.getElementById('online-sopir').textContent = 0;
+                document.getElementById('moving-bus').textContent = 0;
+                document.getElementById('pending-violations').textContent = 0;
             }
         }
 
-        // Load sopir locations
-        async function loadSopirLocations() {
-            try {
-                const response = await fetch('/api/admin/sopir-locations');
-                const data = await response.json();
-                
-                const container = document.getElementById('sopir-locations');
-                if (data.success && data.sopir_locations.length > 0) {
-                    container.innerHTML = data.sopir_locations.map(sopir => {
-                        const statusColor = sopir.status_kerja === 'online' ? 'bg-green-500' : 
-                                          sopir.status_kerja === 'jalan' ? 'bg-blue-500' : 
-                                          sopir.status_kerja === 'berhenti' ? 'bg-yellow-500' : 'bg-red-500';
-                        
-                        const statusText = sopir.status_kerja === 'online' ? 'Online' :
-                                         sopir.status_kerja === 'jalan' ? 'Berjalan' :
-                                         sopir.status_kerja === 'berhenti' ? 'Berhenti' : 'Offline';
-                        
-                        return `
-                            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                <div class="flex items-center">
-                                    <div class="w-3 h-3 rounded-full mr-3 ${statusColor}"></div>
-                                    <div>
-                                        <p class="font-medium text-gray-900">${sopir.nama_sopir}</p>
-                                        <p class="text-sm text-gray-600">${sopir.plat_nomor_bus}</p>
-                                        <p class="text-xs text-gray-500">ID: ${sopir.id_driver}</p>
-                                    </div>
-                                </div>
-                                <div class="text-right">
-                                    <span class="text-xs px-2 py-1 rounded-full ${statusColor.replace('bg-', 'bg-').replace('-500', '-100')} ${statusColor.replace('bg-', 'text-').replace('-500', '-800')}">${statusText}</span>
-                                    ${sopir.gps_active ? '<p class="text-xs text-green-600 mt-1">GPS Aktif</p>' : '<p class="text-xs text-red-600 mt-1">GPS Nonaktif</p>'}
+        // Update sopir locations display
+        function updateSopirLocationsDisplay(sopirList) {
+            const container = document.getElementById('sopir-locations');
+            if (!container) return;
+
+            if (sopirList && sopirList.length > 0) {
+                container.innerHTML = sopirList.map(sopir => {
+                    const statusConfig = {
+                        'online': { color: 'green', text: 'Online' },
+                        'jalan': { color: 'blue', text: 'Berjalan' },
+                        'berhenti': { color: 'yellow', text: 'Berhenti' },
+                        'offline': { color: 'gray', text: 'Offline' }
+                    };
+                    
+                    const status = statusConfig[sopir.status_kerja] || statusConfig['offline'];
+                    const statusColor = `bg-${status.color}-100 text-${status.color}-800 border-${status.color}-200`;
+                    
+                    const lastUpdate = sopir.last_active_at ? new Date(sopir.last_active_at).toLocaleString('id-ID') : 'Tidak ada';
+                    const location = sopir.latest_location || sopir.latestLocation;
+                    const address = location?.address || 'Tidak ada lokasi';
+                    
+                    return `
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:shadow transition-shadow bg-white">
+                            <div class="flex items-center flex-1 min-w-0">
+                                <div class="w-2 h-2 rounded-full mr-2 bg-${status.color}-500 flex-shrink-0"></div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="font-semibold text-sm text-gray-900 truncate">${sopir.nama_sopir || 'Tidak ada nama'}</p>
+                                    <p class="text-xs text-gray-600">${sopir.plat_nomor_bus || 'Tidak ada plat'}</p>
+                                    <p class="text-xs text-gray-500">ID: ${sopir.id_driver || 'N/A'}</p>
                                 </div>
                             </div>
-                        `;
-                    }).join('');
-                } else {
-                    container.innerHTML = '<p class="text-gray-500 text-center py-4">Tidak ada sopir online</p>';
+                            <div class="text-right ml-3 flex-shrink-0">
+                                <span class="text-xs px-2 py-0.5 rounded ${statusColor} font-medium border text-xs">${status.text}</span>
+                                <p class="text-xs ${sopir.gps_active ? 'text-green-600' : 'text-red-600'} mt-1.5 font-medium">
+                                    ${sopir.gps_active ? '✓ GPS' : '✗ GPS'}
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                container.innerHTML = '<p class="text-gray-500 text-center py-6 text-sm">Tidak ada sopir online</p>';
+            }
+        }
+
+        // Update violations display
+        function updateViolationsDisplay(violationsList) {
+            const container = document.getElementById('violations');
+            if (!container) return;
+
+            if (violationsList && violationsList.length > 0) {
+                container.innerHTML = violationsList.map(violation => {
+                    const duration = violation.duration_minutes ? `${violation.duration_minutes} menit` : 'Tidak diketahui';
+                    const statusColor = violation.status === 'pending' ? 'bg-red-100 text-red-800 border-red-200' : 
+                                      violation.status === 'dikirim' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : 
+                                      'bg-green-100 text-green-800 border-green-200';
+                    
+                    const sopirName = violation.sopir?.nama_sopir || 'Tidak diketahui';
+                    const platNomor = violation.sopir?.plat_nomor_bus || 'Tidak diketahui';
+                    const createdAt = new Date(violation.created_at).toLocaleString('id-ID');
+                    
+                    return `
+                        <div class="p-3 border border-gray-200 rounded-lg hover:shadow transition-shadow bg-white">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <h3 class="font-semibold text-sm text-gray-900 truncate">${sopirName}</h3>
+                                <span class="text-xs px-2 py-0.5 rounded ${statusColor} border font-medium ml-2 flex-shrink-0">${violation.status}</span>
+                            </div>
+                            <div class="space-y-0.5">
+                                <p class="text-xs text-gray-600">Plat: ${platNomor}</p>
+                                <p class="text-xs text-red-600 font-semibold">Berhenti ${duration}</p>
+                                <p class="text-xs text-gray-500">${createdAt}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                container.innerHTML = '<p class="text-gray-500 text-center py-6 text-sm">Tidak ada pelanggaran berhenti sembarangan</p>';
+            }
+        }
+
+        // Load sopir locations (fallback if dashboard data not available)
+        async function loadSopirLocations() {
+            try {
+                const response = await fetch('/admin/api/sopir-locations', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    credentials: 'same-origin'
+                });
+                const data = await response.json();
+                
+                if (data.success && data.sopir_locations) {
+                    updateSopirLocationsDisplay(data.sopir_locations);
                 }
             } catch (error) {
                 console.error('Error loading sopir locations:', error);
+                const container = document.getElementById('sopir-locations');
+                if (container && !dashboardData?.active_sopir) {
+                    container.innerHTML = '<p class="text-red-500 text-center py-8">Error memuat data sopir</p>';
+                }
             }
         }
 
-        // Load violations
+        // Load violations (fallback if dashboard data not available)
         async function loadViolations() {
             try {
-                const response = await fetch('/api/admin/violations?limit=5');
+                const response = await fetch('/admin/api/violations?limit=5&status=pending', {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    credentials: 'same-origin'
+                });
                 const data = await response.json();
                 
-                const container = document.getElementById('violations');
-                if (data.success && data.violations.length > 0) {
-                    container.innerHTML = data.violations.map(violation => {
-                        const duration = violation.duration_minutes ? `${violation.duration_minutes} menit` : 'Unknown';
-                        const statusColor = violation.status === 'pending' ? 'bg-red-100 text-red-800' : 
-                                          violation.status === 'dikirim' ? 'bg-yellow-100 text-yellow-800' : 
-                                          'bg-green-100 text-green-800';
-                        
-                        return `
-                            <div class="p-4 border border-gray-200 rounded-lg">
-                                <div class="flex items-center justify-between mb-2">
-                                    <h3 class="font-medium text-gray-900">${violation.sopir?.nama_sopir || 'Unknown'}</h3>
-                                    <span class="text-xs px-2 py-1 rounded-full ${statusColor}">${violation.status}</span>
-                                </div>
-                                <div class="space-y-1">
-                                    <p class="text-sm text-gray-600">${violation.sopir?.plat_nomor_bus || 'Unknown'}</p>
-                                    <p class="text-sm text-red-600 font-medium">Berhenti ${duration}</p>
-                                    <p class="text-xs text-gray-500">${new Date(violation.created_at).toLocaleString()}</p>
-                                </div>
-                            </div>
-                        `;
-                    }).join('');
-                } else {
-                    container.innerHTML = '<p class="text-gray-500 text-center py-4">Tidak ada pelanggaran berhenti sembarangan</p>';
+                if (data.success && data.violations) {
+                    updateViolationsDisplay(data.violations);
                 }
             } catch (error) {
                 console.error('Error loading violations:', error);
+                const container = document.getElementById('violations');
+                if (container && !dashboardData?.recent_violations) {
+                    container.innerHTML = '<p class="text-red-500 text-center py-8">Error memuat data pelanggaran</p>';
+                }
             }
         }
+
+        // Logout form confirmation
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutForm = document.getElementById('logout-form');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (confirm('Apakah Anda yakin ingin keluar?')) {
+                        this.submit();
+                    }
+                });
+            }
+        });
 
         // Initialize
         updateTime();
         loadDashboardData();
-        loadSopirLocations();
-        loadViolations();
 
         // Update time every second
         setInterval(updateTime, 1000);
@@ -371,48 +512,7 @@
         // Refresh data every 30 seconds
         setInterval(() => {
             loadDashboardData();
-            loadSopirLocations();
-            loadViolations();
         }, 30000);
-
-        // Add click handlers for quick actions
-        document.addEventListener('DOMContentLoaded', function() {
-            // Quick action buttons
-            const quickActionButtons = document.querySelectorAll('.quick-action');
-            quickActionButtons.forEach(button => {
-                button.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    const href = this.getAttribute('href');
-                    if (href) {
-                        window.location.href = href;
-                    }
-                });
-            });
-
-            // Logout button
-            const logoutButton = document.querySelector('a[href="/logout"]');
-            if (logoutButton) {
-                logoutButton.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (confirm('Apakah Anda yakin ingin logout?')) {
-                        // Create form and submit
-                        const form = document.createElement('form');
-                        form.method = 'POST';
-                        form.action = '/logout';
-                        
-                        const csrfToken = document.createElement('input');
-                        csrfToken.type = 'hidden';
-                        csrfToken.name = '_token';
-                        csrfToken.value = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                        
-                        form.appendChild(csrfToken);
-                        document.body.appendChild(form);
-                        form.submit();
-                    }
-                });
-            }
-        });
-
     </script>
 </body>
 </html>
