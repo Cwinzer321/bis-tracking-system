@@ -9,14 +9,56 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Cookie;
 
 class AuthController extends Controller
 {
     public function login(Request $request)
     {
+        // Log CSRF token info for debugging
+        \Log::info('Login attempt', [
+            'session_id' => $request->session()->getId(),
+            'has_token' => $request->has('_token'),
+            'token_match' => hash_equals($request->session()->token(), $request->input('_token') ?? ''),
+        ]);
+        
         $validator = Validator::make($request->all(), [
-            'username' => 'required|string',
-            'password' => 'required|string',
+            'username' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) {
+                    if (!preg_match('/[A-Z]/', $value)) {
+                        $fail('Username harus mengandung minimal satu huruf besar.');
+                    }
+                },
+            ],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                function ($attribute, $value, $fail) {
+                    $errors = [];
+                    if (!preg_match('/[A-Z]/', $value)) {
+                        $errors[] = 'minimal satu huruf besar';
+                    }
+                    if (!preg_match('/[a-z]/', $value)) {
+                        $errors[] = 'minimal satu huruf kecil';
+                    }
+                    if (!preg_match('/[0-9]/', $value)) {
+                        $errors[] = 'minimal satu angka';
+                    }
+                    if (!preg_match('/[^A-Za-z0-9]/', $value)) {
+                        $errors[] = 'minimal satu karakter khusus';
+                    }
+                    if (!empty($errors)) {
+                        $fail('Password harus mengandung ' . implode(', ', $errors) . '.');
+                    }
+                },
+            ],
+        ], [
+            'username.required' => 'Username wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal harus 8 karakter.',
         ]);
 
         if ($validator->fails()) {
@@ -30,76 +72,126 @@ class AuthController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
-        $credentials = $request->only('username', 'password');
-
-        if (Auth::attempt($credentials)) {
-            $user = Auth::user();
-            
-            // Only allow admin login
-            if ($user->role !== 'admin') {
-                Auth::logout();
-                if ($request->wantsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Akses ditolak. Hanya admin yang dapat login.'
-                    ], 403);
-                }
-                return back()->withErrors(['username' => 'Akses ditolak. Hanya admin yang dapat login.'])->withInput();
+        // Find user by username
+        $user = User::where('username', $request->username)->first();
+        
+        if (!$user) {
+            \Log::warning('Login failed: User not found', ['username' => $request->username]);
+            if ($request->wantsJson() || $request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Username atau password salah.'
+                ], 401);
             }
-            
-            if (!$user->isActive()) {
-                Auth::logout();
-                if ($request->wantsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Akun tidak aktif'
-                    ], 401);
-                }
-                return back()->withErrors(['username' => 'Akun tidak aktif'])->withInput();
-            }
+            return back()
+                ->withErrors(['login' => '❌ Username atau password salah. Silakan periksa kembali username dan password Anda.'])
+                ->withInput();
+        }
 
-            $user->update(['last_login_at' => now()]);
-            
-            // Log admin activity
+        // Check password
+        if (!Hash::check($request->password, $user->password)) {
+            \Log::warning('Login failed: Invalid password', ['username' => $request->username, 'user_id' => $user->id]);
+            if ($request->wantsJson() || $request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Username atau password salah.'
+                ], 401);
+            }
+            return back()
+                ->withErrors(['login' => '❌ Username atau password salah. Silakan periksa kembali username dan password Anda.'])
+                ->withInput();
+        }
+
+        // Load sopir relationship
+        $user->load('sopir');
+        
+        // Allow admin and sopir/supir login
+        $allowedRoles = ['admin', 'sopir', 'supir'];
+        if (!in_array($user->role, $allowedRoles)) {
+            if ($request->wantsJson() || $request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akses ditolak. Role tidak diizinkan.'
+                ], 403);
+            }
+            return back()
+                ->withErrors(['login' => '❌ Akses ditolak. Role akun Anda tidak diizinkan untuk login.'])
+                ->withInput();
+        }
+        
+        if (!$user->isActive()) {
+            if ($request->wantsJson() || $request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Akun tidak aktif'
+                ], 401);
+            }
+            return back()
+                ->withErrors(['login' => '❌ Akun Anda tidak aktif. Silakan hubungi administrator.'])
+                ->withInput();
+        }
+
+        // Manually login user for session
+        Auth::login($user);
+        
+        $user->update(['last_login_at' => now()]);
+        
+        // Log admin activity (only for admin)
+        if ($user->role === 'admin') {
             AdminLog::create([
                 'admin_id' => $user->id,
                 'action' => 'login',
                 'description' => 'Admin login ke sistem'
             ]);
+        }
 
-            $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('auth_token')->plainTextToken;
 
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Login berhasil',
+        if ($request->wantsJson() || $request->expectsJson()) {
+            $response = [
+                'success' => true,
+                'message' => 'Login berhasil',
+                'data' => [
                     'user' => [
                         'id' => $user->id,
                         'name' => $user->name,
                         'username' => $user->username,
+                        'email' => $user->email ?? '',
                         'role' => $user->role,
                         'status' => $user->status,
+                        'no_wa' => $user->no_wa ?? '',
                     ],
                     'token' => $token,
-                ]);
+                ],
+            ];
+            
+            // Include sopir data if user is sopir
+            if (in_array($user->role, ['sopir', 'supir']) && $user->sopir) {
+                $response['data']['sopir'] = $user->sopir;
             }
-
-            // Debug: Check if user is authenticated
-            if (Auth::check()) {
-                return redirect()->route('admin.dashboard');
-            } else {
-                return back()->withErrors(['username' => 'Authentication failed'])->withInput();
-            }
+            
+            \Log::info('Login successful', ['user_id' => $user->id, 'username' => $user->username, 'role' => $user->role]);
+            return response()->json($response);
         }
 
-        if ($request->wantsJson()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Username atau password salah'
-            ], 401);
+        // For web requests, regenerate session to prevent CSRF issues
+        // IMPORTANT: regenerate BEFORE redirect to ensure new session is saved
+        $request->session()->regenerate();
+        $request->session()->save();
+        
+        // Redirect to dashboard
+        if (Auth::check()) {
+            \Log::info('Redirecting to dashboard', [
+                'user_id' => $user->id,
+                'session_id' => $request->session()->getId(),
+                'authenticated' => Auth::check()
+            ]);
+            return redirect()->route('admin.dashboard')
+                ->with('success', 'Login berhasil!');
+        } else {
+            \Log::error('Auth check failed after login', ['user_id' => $user->id]);
+            return back()->withErrors(['username' => 'Authentication failed'])->withInput();
         }
-
-        return back()->withErrors(['username' => 'Username atau password salah'])->withInput();
     }
 
     public function logout(Request $request)
@@ -161,6 +253,7 @@ class AuthController extends Controller
             'username' => $request->username,
             'password' => Hash::make($request->password),
             'role' => 'supir',
+            'status' => 'active',
             'no_wa' => $request->no_wa,
         ]);
 
@@ -173,22 +266,34 @@ class AuthController extends Controller
             'no_wa' => $request->no_wa,
         ]);
 
+        // Load sopir relationship
+        $user->load('sopir');
+
+        // Create token for immediate login
+        $token = $user->createToken('auth_token')->plainTextToken;
+
         return response()->json([
             'success' => true,
             'message' => 'Registrasi sopir berhasil',
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'username' => $user->username,
-                'role' => $user->role,
-            ],
-            'sopir' => $sopir
+            'data' => [
+                'user' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'username' => $user->username,
+                    'email' => $user->email ?? '',
+                    'role' => $user->role,
+                    'status' => $user->status,
+                    'no_wa' => $user->no_wa ?? '',
+                ],
+                'token' => $token,
+                'sopir' => $sopir
+            ]
         ]);
     }
 
     public function me(Request $request)
     {
-        $user = $request->user();
+        $user = $request->user()->load('sopir');
         
         return response()->json([
             'success' => true,
@@ -196,9 +301,10 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'username' => $user->username,
+                'email' => $user->email ?? '',
                 'role' => $user->role,
                 'status' => $user->status,
-                'no_wa' => $user->no_wa,
+                'no_wa' => $user->no_wa ?? '',
             ],
             'sopir_data' => $user->isSupir() ? $user->sopir : null
         ]);

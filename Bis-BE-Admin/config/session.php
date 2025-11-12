@@ -59,7 +59,7 @@ return [
     |
     */
 
-    'files' => '/opt/lampp/htdocs/Bis/Bis-BE-Admin/storage/framework/sessions',
+    'files' => storage_path('framework/sessions'),
 
     /*
     |--------------------------------------------------------------------------

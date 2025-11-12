@@ -28,6 +28,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin', [AdminController::class, 'dashboard'])->name('admin.dashboard');
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    
+    // API endpoints untuk dashboard data (menggunakan session auth, bukan token)
+    Route::get('/admin/api/dashboard', [AdminController::class, 'dashboard'])->name('admin.api.dashboard');
+    Route::get('/admin/api/sopir-locations', [AdminController::class, 'getSopirLocations'])->name('admin.api.sopir-locations');
+    Route::get('/admin/api/violations', [AdminController::class, 'getViolations'])->name('admin.api.violations');
+    
     Route::get('/admin/vehicles', [AdminController::class, 'vehicles'])->name('admin.vehicles');
     Route::get('/admin/violations', [AdminController::class, 'violations'])->name('admin.violations');
     Route::get('/admin/reports', [AdminController::class, 'reports'])->name('admin.reports');
@@ -93,6 +99,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/violations/{id}', [AdminController::class, 'getViolationDetail']);
     Route::post('/admin/violations/{id}/status', [AdminController::class, 'updateViolationStatus']);
     Route::delete('/admin/violations/{id}', [AdminController::class, 'deleteViolation']);
+    
+    // WhatsApp messaging routes
+    Route::get('/admin/api/sopir-list', [AdminController::class, 'getSopirList']);
+    Route::post('/admin/api/send-whatsapp', [AdminController::class, 'sendWhatsAppMessage']);
 });
 
 // Test routes (no auth required)

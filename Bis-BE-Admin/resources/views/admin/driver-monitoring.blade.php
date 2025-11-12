@@ -1,112 +1,204 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Driver Monitoring - BIS Tracking System</title>
+    <title>Monitor Sopir - Sistem Tracking BIS</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .gradient-bg {
-            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
-        }
         .sidebar-transition {
             transition: all 0.3s ease-in-out;
         }
+        body {
+            overflow: hidden;
+            height: 100vh;
+        }
+        .sidebar-fixed {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .sidebar-footer {
+            border-top: 1px solid #e5e7eb;
+            padding: 1rem;
+            background: white;
+            margin-top: auto;
+        }
+        .header-fixed {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 256px;
+            z-index: 15;
+            background: white;
+            width: calc(100vw - 256px);
+            overflow: visible;
+        }
+        .header-fixed .flex {
+            overflow: visible;
+        }
+        #logout-form {
+            flex-shrink: 0;
+        }
+        .main-content-wrapper {
+            margin-left: 256px;
+            margin-top: 73px;
+            width: calc(100vw - 256px);
+            height: calc(100vh - 73px);
+            position: relative;
+        }
+        .main-content-scrollable {
+            width: 100%;
+            height: 100%;
+            overflow-y: scroll !important;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            position: relative;
+        }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-50 min-h-screen">
     <div class="flex min-h-screen">
         <!-- Sidebar -->
-        <div id="sidebar" class="bg-white shadow-lg sidebar-transition w-64">
-            <div class="p-6">
-                <div class="flex items-center mb-8">
-                    <div class="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center mr-3">
-                        <span class="text-white font-bold">🚌</span>
+        <div id="sidebar" class="bg-white shadow-lg sidebar-transition w-64 sidebar-fixed">
+            <div class="sidebar-content p-4">
+                <div class="flex items-center mb-6">
+                    <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mr-2">
+                        <span class="text-white text-lg font-bold">🚌</span>
                     </div>
-                    <h1 class="text-xl font-bold text-gray-900">BIS Admin</h1>
+                    <h1 class="text-lg font-bold text-gray-900">BIS Admin</h1>
                 </div>
                 
-                <nav class="space-y-2">
-                    <a href="/admin/dashboard" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <nav class="space-y-1">
+                    <a href="/admin/dashboard" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
                         </svg>
                         Dashboard
                     </a>
                     
-                    <a href="/admin/map" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/map" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         </svg>
-                        Live Map
+                        Peta Langsung
                     </a>
                     
-                    <a href="/admin/vehicles" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/vehicles" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
                         </svg>
-                        Vehicles
+                        Kendaraan
                     </a>
                     
-                    <a href="/admin/violations" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/violations" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                         </svg>
-                        Violations
+                        Pelanggaran
                     </a>
                     
-                    <a href="/admin/reports" class="flex items-center px-4 py-3 text-gray-600 hover:bg-gray-50 rounded-lg transition-colors">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/reports" class="flex items-center px-3 py-2 text-gray-600 hover:bg-green-50 hover:text-green-700 rounded-md transition-colors text-sm">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                         </svg>
-                        Reports
+                        Laporan
                     </a>
                     
-                    <a href="/admin/driver-monitoring" class="flex items-center px-4 py-3 text-gray-700 bg-green-50 border-r-4 border-green-600 rounded-lg">
-                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <a href="/admin/driver-monitoring" class="flex items-center px-3 py-2 text-green-700 bg-green-50 border-r-3 border-green-600 rounded-md text-sm font-medium">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                         </svg>
-                        Driver Monitor
+                        Monitor Sopir
                     </a>
                 </nav>
             </div>
             
-            <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-gray-200">
-                <div class="flex items-center">
-                    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mr-3">
-                        <span class="text-gray-600 font-bold text-sm">A</span>
+            <!-- Sidebar Footer - User Info & Logout -->
+            <div class="sidebar-footer">
+                <div class="flex items-center mb-3">
+                    <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center flex-shrink-0 mr-2">
+                        <span class="text-white font-bold text-xs">{{ strtoupper(substr(Auth::user()->name ?? 'A', 0, 1)) }}</span>
                     </div>
-                    <div>
-                        <p class="text-sm font-medium text-gray-900">Admin</p>
-                        <p class="text-xs text-gray-500">Administrator</p>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-gray-900 truncate">{{ Auth::user()->name ?? 'Admin' }}</p>
+                        <p class="text-xs text-gray-500">Admin</p>
                     </div>
                 </div>
-                <a href="/logout" class="mt-3 flex items-center px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-red-200 hover:border-red-300 w-fit">
-                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                    </svg>
-                    Logout
-                </a>
+                <form id="sidebar-logout-form" method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="w-full flex items-center justify-center px-3 py-2 text-xs text-white bg-red-500 hover:bg-red-600 rounded-md transition-colors" title="Keluar">
+                        <svg class="w-3.5 h-3.5 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                        </svg>
+                        Keluar
+                    </button>
+                </form>
             </div>
         </div>
 
         <!-- Main Content -->
         <div class="flex-1 flex flex-col">
             <!-- Top Header -->
-            <header class="bg-white shadow-sm border-b">
-                <div class="px-6 py-3">
+            <header class="bg-white shadow-sm border-b border-gray-200 header-fixed w-full">
+                <div class="px-4 py-3">
                     <div class="flex items-center justify-between">
                         <div>
-                            <h1 class="text-xl font-bold text-gray-900">Driver Monitoring</h1>
-                            <p class="text-gray-600">Real-time driver status and performance tracking</p>
+                            <h1 class="text-xl font-bold text-gray-900">Monitor Sopir</h1>
+                            <p class="text-xs text-gray-600 mt-0.5">Pantau status dan kinerja sopir real-time</p>
                         </div>
-                        <div class="flex items-center space-x-4">
-                            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
-                                Send Message
+                        <div class="flex items-center space-x-4 flex-nowrap">
+                            <button
+                                onclick="openWhatsAppModal()"
+                                class="flex items-center px-3 py-1.5 text-xs text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors whitespace-nowrap shadow-md"
+                                title="Kirim Pesan WhatsApp"
+                            >
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                </svg>
+                                Kirim WA
                             </button>
-                            <div class="text-sm text-gray-500">
+                            <div class="text-xs text-gray-600 font-medium whitespace-nowrap">
                                 <span id="current-time"></span>
+                            </div>
+                            <div class="flex items-center space-x-1.5 bg-green-50 px-2.5 py-1 rounded-full whitespace-nowrap">
+                                <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                                <span class="text-xs text-green-700 font-medium">Sistem Online</span>
+                            </div>
+                            
+                            <!-- User Info & Logout -->
+                            <div class="flex items-center space-x-3 pl-4 border-l border-gray-200 flex-nowrap">
+                                <div class="flex items-center space-x-2 whitespace-nowrap">
+                                    <div class="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <span class="text-white font-bold text-xs">A</span>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <p class="text-xs font-medium text-gray-900">{{ Auth::user()->name ?? 'Admin' }}</p>
+                                        <p class="text-xs text-gray-500">Admin</p>
+                                    </div>
+                                </div>
+                                <form id="logout-form" method="POST" action="{{ route('logout') }}" class="flex-shrink-0">
+                                    @csrf
+                                    <button type="submit" class="flex items-center px-3 py-1.5 text-xs text-white bg-red-500 hover:bg-red-600 rounded-md transition-colors whitespace-nowrap" title="Keluar">
+                                        <svg class="w-3.5 h-3.5 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                        </svg>
+                                        Keluar
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -114,230 +206,96 @@
             </header>
 
             <!-- Driver Monitoring Content -->
-            <main class="flex-1 p-4">
-                <!-- Driver Status Cards -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    <div class="bg-white rounded-lg shadow p-6">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">Online Drivers</p>
-                                <p class="text-3xl font-bold text-green-600" id="online-drivers">3</p>
-                            </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-lg shadow p-6">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">Active Tracking</p>
-                                <p class="text-3xl font-bold text-blue-600" id="active-tracking">2</p>
-                            </div>
-                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-lg shadow p-6">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <p class="text-sm font-medium text-gray-600">Violations Today</p>
-                                <p class="text-3xl font-bold text-red-600" id="violations-today">5</p>
-                            </div>
-                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-                                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Driver List -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <!-- Active Drivers -->
-                    <div class="bg-white rounded-lg shadow">
-                        <div class="px-6 py-3 border-b border-gray-200">
-                            <h3 class="text-lg font-semibold text-gray-900">Active Drivers</h3>
-                            <p class="text-sm text-gray-600 mt-1">Currently online and tracking</p>
-                        </div>
-                        <div class="p-6">
-                            <div class="space-y-4" id="active-drivers-list">
-                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                    <div class="flex items-center">
-                                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
-                                            <span class="text-green-600 font-bold">B</span>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-medium text-gray-900">Budi Santoso</h4>
-                                            <p class="text-sm text-gray-600">B 1234 ABC • DRV001</p>
-                                            <p class="text-xs text-green-600">Online • Moving</p>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-sm text-gray-500">Last seen: 2 min ago</p>
-                                        <div class="flex space-x-2 mt-2">
-                                            <button class="text-blue-600 hover:text-blue-900 text-sm">Track</button>
-                                            <button class="text-green-600 hover:text-green-900 text-sm">Message</button>
-                                        </div>
-                                    </div>
+            <div class="main-content-wrapper">
+                <main class="p-4 bg-gray-50 main-content-scrollable">
+                    <!-- Statistics Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="bg-white rounded-lg shadow-sm p-4">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
                                 </div>
-
-                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                    <div class="flex items-center">
-                                        <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
-                                            <span class="text-green-600 font-bold">A</span>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-medium text-gray-900">Ahmad Wijaya</h4>
-                                            <p class="text-sm text-gray-600">B 9012 GHI • DRV003</p>
-                                            <p class="text-xs text-green-600">Online • Moving</p>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-sm text-gray-500">Last seen: 1 min ago</p>
-                                        <div class="flex space-x-2 mt-2">
-                                            <button class="text-blue-600 hover:text-blue-900 text-sm">Track</button>
-                                            <button class="text-green-600 hover:text-green-900 text-sm">Message</button>
-                                        </div>
-                                    </div>
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600">Sopir Online</p>
+                                    <p class="text-xl font-bold text-gray-900" id="online-drivers">0</p>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Driver Performance -->
-                    <div class="bg-white rounded-lg shadow">
-                        <div class="px-6 py-3 border-b border-gray-200">
-                            <h3 class="text-lg font-semibold text-gray-900">Driver Performance</h3>
-                            <p class="text-sm text-gray-600 mt-1">Performance metrics and ratings</p>
-                        </div>
-                        <div class="p-6">
-                            <div class="space-y-4" id="driver-performance-list">
-                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                    <div class="flex items-center">
-                                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
-                                            <span class="text-gray-600 font-bold">B</span>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-medium text-gray-900">Budi Santoso</h4>
-                                            <p class="text-sm text-gray-600">DRV001</p>
-                                            <div class="flex items-center mt-1">
-                                                <div class="flex text-yellow-400">
-                                                    <span>★★★★★</span>
-                                                </div>
-                                                <span class="text-xs text-gray-500 ml-2">4.8/5</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-sm font-medium text-green-600">Excellent</p>
-                                        <p class="text-xs text-gray-500">0 violations</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                    <div class="flex items-center">
-                                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
-                                            <span class="text-gray-600 font-bold">S</span>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-medium text-gray-900">Siti Rahayu</h4>
-                                            <p class="text-sm text-gray-600">DRV002</p>
-                                            <div class="flex items-center mt-1">
-                                                <div class="flex text-yellow-400">
-                                                    <span>★★★★☆</span>
-                                                </div>
-                                                <span class="text-xs text-gray-500 ml-2">4.2/5</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-sm font-medium text-yellow-600">Good</p>
-                                        <p class="text-xs text-gray-500">2 violations</p>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                                    <div class="flex items-center">
-                                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
-                                            <span class="text-gray-600 font-bold">A</span>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-medium text-gray-900">Ahmad Wijaya</h4>
-                                            <p class="text-sm text-gray-600">DRV003</p>
-                                            <div class="flex items-center mt-1">
-                                                <div class="flex text-yellow-400">
-                                                    <span>★★★★★</span>
-                                                </div>
-                                                <span class="text-xs text-gray-500 ml-2">4.9/5</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-sm font-medium text-green-600">Excellent</p>
-                                        <p class="text-xs text-gray-500">0 violations</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Recent Activity -->
-                <div class="mt-8 bg-white rounded-lg shadow">
-                    <div class="px-6 py-3 border-b border-gray-200">
-                        <h3 class="text-lg font-semibold text-gray-900">Recent Activity</h3>
-                        <p class="text-sm text-gray-600 mt-1">Latest driver activities and updates</p>
-                    </div>
-                    <div class="p-6">
-                        <div class="space-y-4" id="recent-activity-list">
-                            <div class="flex items-center p-4 border border-gray-200 rounded-lg">
-                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-4">
-                                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="bg-white rounded-lg shadow-sm p-4">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                                     </svg>
                                 </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900"><span class="font-medium">Budi Santoso</span> started GPS tracking</p>
-                                    <p class="text-xs text-gray-500">2 minutes ago</p>
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600">Pelacakan Aktif</p>
+                                    <p class="text-xl font-bold text-gray-900" id="active-tracking">0</p>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="flex items-center p-4 border border-gray-200 rounded-lg">
-                                <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center mr-4">
-                                    <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="bg-white rounded-lg shadow-sm p-4">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
                                     </svg>
                                 </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900"><span class="font-medium">Siti Rahayu</span> violated parking rules</p>
-                                    <p class="text-xs text-gray-500">15 minutes ago</p>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center p-4 border border-gray-200 rounded-lg">
-                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path>
-                                    </svg>
-                                </div>
-                                <div class="flex-1">
-                                    <p class="text-sm text-gray-900"><span class="font-medium">Ahmad Wijaya</span> completed route</p>
-                                    <p class="text-xs text-gray-500">1 hour ago</p>
+                                <div>
+                                    <p class="text-xs font-medium text-gray-600">Pelanggaran Hari Ini</p>
+                                    <p class="text-xl font-bold text-gray-900" id="violations-today">0</p>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </main>
+
+                    <!-- Driver List -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                        <!-- Active Drivers -->
+                        <div class="bg-white rounded-lg shadow-sm">
+                            <div class="px-4 py-3 border-b border-gray-200 bg-green-50">
+                                <h3 class="text-sm font-bold text-gray-900">Sopir Aktif</h3>
+                                <p class="text-xs text-gray-600 mt-0.5">Sedang online dan melacak</p>
+                            </div>
+                            <div class="p-4">
+                                <div class="space-y-2" id="active-drivers-list">
+                                    <p class="text-sm text-gray-500 text-center py-4">Memuat data...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Driver Performance -->
+                        <div class="bg-white rounded-lg shadow-sm">
+                            <div class="px-4 py-3 border-b border-gray-200 bg-blue-50">
+                                <h3 class="text-sm font-bold text-gray-900">Kinerja Sopir</h3>
+                                <p class="text-xs text-gray-600 mt-0.5">Metrik dan penilaian kinerja</p>
+                            </div>
+                            <div class="p-4">
+                                <div class="space-y-2" id="driver-performance-list">
+                                    <p class="text-sm text-gray-500 text-center py-4">Memuat data...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="bg-white rounded-lg shadow-sm">
+                        <div class="px-4 py-3 border-b border-gray-200 bg-gray-50">
+                            <h3 class="text-sm font-bold text-gray-900">Aktivitas Terbaru</h3>
+                            <p class="text-xs text-gray-600 mt-0.5">Aktivitas dan pembaruan sopir terbaru</p>
+                        </div>
+                        <div class="p-4">
+                            <div class="space-y-2" id="recent-activity-list">
+                                <p class="text-sm text-gray-500 text-center py-4">Memuat data...</p>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
         </div>
     </div>
 
@@ -350,95 +308,529 @@
                 minute: '2-digit',
                 second: '2-digit'
             });
-            document.getElementById('current-time').textContent = timeString;
+            const timeElement = document.getElementById('current-time');
+            if (timeElement) {
+                timeElement.textContent = timeString;
+            }
         }
-        
-        updateTime();
-        setInterval(updateTime, 1000);
 
         // Load driver monitoring data
         async function loadDriverData() {
             try {
-                // Here you would fetch data from your API
-                console.log('Loading driver monitoring data...');
+                const response = await fetch('/admin/api/sopir-locations', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch driver data');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success && data.sopir_locations) {
+                    updateDriverStats(data.sopir_locations);
+                    updateActiveDriversList(data.sopir_locations);
+                    updateDriverPerformance(data.sopir_locations);
+                }
             } catch (error) {
                 console.error('Error loading driver data:', error);
             }
         }
 
-        loadDriverData();
+        // Update statistics
+        function updateDriverStats(sopirLocations) {
+            const online = sopirLocations.filter(s => s.gps_active && ['online', 'jalan', 'berhenti'].includes(s.status_kerja)).length;
+            const activeTracking = sopirLocations.filter(s => s.gps_active).length;
+            
+            // Get violations today
+            fetch('/admin/api/violations', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                const violationsToday = data.violations?.filter(v => {
+                    const today = new Date().toDateString();
+                    const violationDate = new Date(v.created_at).toDateString();
+                    return violationDate === today;
+                }).length || 0;
+                
+                document.getElementById('online-drivers').textContent = online;
+                document.getElementById('active-tracking').textContent = activeTracking;
+                document.getElementById('violations-today').textContent = violationsToday;
+            })
+            .catch(error => {
+                console.error('Error loading violations:', error);
+                document.getElementById('online-drivers').textContent = online;
+                document.getElementById('active-tracking').textContent = activeTracking;
+                document.getElementById('violations-today').textContent = '0';
+            });
+        }
 
-        // Auto-refresh data every 30 seconds
-        setInterval(() => {
-            loadDriverData();
-        }, 30000);
+        // Update active drivers list
+        function updateActiveDriversList(sopirLocations) {
+            const activeDrivers = sopirLocations.filter(s => s.gps_active && ['online', 'jalan'].includes(s.status_kerja));
+            const container = document.getElementById('active-drivers-list');
+            
+            if (activeDrivers.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Tidak ada sopir aktif</p>';
+                return;
+            }
+            
+            container.innerHTML = activeDrivers.map(sopir => {
+                const lastUpdate = sopir.last_location_update 
+                    ? new Date(sopir.last_location_update).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+                    : 'Tidak ada';
+                const statusColor = sopir.status_kerja === 'jalan' ? 'text-green-600' : 'text-blue-600';
+                const statusText = sopir.status_kerja === 'jalan' ? 'Berjalan' : 'Online';
+                const initial = (sopir.nama_sopir || 'S').charAt(0).toUpperCase();
+                
+                return `
+                    <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                        <div class="flex items-center flex-1 min-w-0">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                <span class="text-green-600 font-bold text-xs">${initial}</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-sm font-medium text-gray-900 truncate">${sopir.nama_sopir || 'Tidak ada nama'}</h4>
+                                <p class="text-xs text-gray-600">${sopir.plat_nomor_bus || 'Tidak ada plat'} • ${sopir.id_driver || 'N/A'}</p>
+                                <p class="text-xs ${statusColor} mt-0.5">${statusText}</p>
+                            </div>
+                        </div>
+                        <div class="text-right ml-3 flex-shrink-0">
+                            <p class="text-xs text-gray-500">Terakhir: ${lastUpdate}</p>
+                            <div class="flex space-x-2 mt-1">
+                                <button onclick="trackDriver('${sopir.id_sopir || sopir.id}')" class="text-blue-600 hover:text-blue-900 text-xs">Lacak</button>
+                                <button onclick="sendMessageToDriver('${sopir.id_sopir || sopir.id}')" class="text-green-600 hover:text-green-900 text-xs">Pesan</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-        // Add functionality to buttons
+        // Update driver performance
+        function updateDriverPerformance(sopirLocations) {
+            const container = document.getElementById('driver-performance-list');
+            
+            if (sopirLocations.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Tidak ada data sopir</p>';
+                return;
+            }
+            
+            // Get violations count for each driver
+            fetch('/admin/api/violations', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                const violations = data.violations || [];
+                const violationsByDriver = {};
+                violations.forEach(v => {
+                    const driverId = v.id_sopir || v.sopir_id;
+                    if (driverId) {
+                        violationsByDriver[driverId] = (violationsByDriver[driverId] || 0) + 1;
+                    }
+                });
+                
+                container.innerHTML = sopirLocations.slice(0, 5).map(sopir => {
+                    const violationsCount = violationsByDriver[sopir.id_sopir || sopir.id] || 0;
+                    const rating = violationsCount === 0 ? 5 : Math.max(1, 5 - violationsCount * 0.5);
+                    const ratingStars = '★'.repeat(Math.floor(rating)) + '☆'.repeat(5 - Math.floor(rating));
+                    const performanceColor = rating >= 4.5 ? 'text-green-600' : rating >= 3.5 ? 'text-yellow-600' : 'text-red-600';
+                    const performanceText = rating >= 4.5 ? 'Sangat Baik' : rating >= 3.5 ? 'Baik' : 'Cukup';
+                    const initial = (sopir.nama_sopir || 'S').charAt(0).toUpperCase();
+                    
+                    return `
+                        <div class="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                            <div class="flex items-center flex-1 min-w-0">
+                                <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                    <span class="text-gray-600 font-bold text-xs">${initial}</span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-sm font-medium text-gray-900 truncate">${sopir.nama_sopir || 'Tidak ada nama'}</h4>
+                                    <p class="text-xs text-gray-600">${sopir.id_driver || 'N/A'}</p>
+                                    <div class="flex items-center mt-1">
+                                        <div class="flex text-yellow-400 text-xs">${ratingStars}</div>
+                                        <span class="text-xs text-gray-500 ml-2">${rating.toFixed(1)}/5</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right ml-3 flex-shrink-0">
+                                <p class="text-xs font-medium ${performanceColor}">${performanceText}</p>
+                                <p class="text-xs text-gray-500">${violationsCount} pelanggaran</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            })
+            .catch(error => {
+                console.error('Error loading violations:', error);
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Error memuat data kinerja</p>';
+            });
+        }
+
+        // Update recent activity
+        function updateRecentActivity() {
+            const container = document.getElementById('recent-activity-list');
+            
+            fetch('/admin/api/violations', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                const violations = data.violations || [];
+                const recentViolations = violations.slice(0, 5);
+                
+                if (recentViolations.length === 0) {
+                    container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Tidak ada aktivitas terbaru</p>';
+                    return;
+                }
+                
+                container.innerHTML = recentViolations.map(v => {
+                    const timeAgo = getTimeAgo(new Date(v.created_at));
+                    const iconColor = v.status === 'pending' ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600';
+                    
+                    return `
+                        <div class="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                            <div class="w-8 h-8 ${iconColor} rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-xs text-gray-900"><span class="font-medium">${v.nama_sopir || 'Sopir'}</span> ${v.jenis_pelanggaran || 'melakukan pelanggaran'}</p>
+                                <p class="text-xs text-gray-500">${timeAgo}</p>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            })
+            .catch(error => {
+                console.error('Error loading recent activity:', error);
+                container.innerHTML = '<p class="text-sm text-gray-500 text-center py-4">Error memuat aktivitas</p>';
+            });
+        }
+
+        // Get time ago in Indonesian
+        function getTimeAgo(date) {
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Baru saja';
+            if (diffMins < 60) return `${diffMins} menit yang lalu`;
+            if (diffHours < 24) return `${diffHours} jam yang lalu`;
+            if (diffDays < 7) return `${diffDays} hari yang lalu`;
+            return date.toLocaleDateString('id-ID');
+        }
+
+        // Track driver
+        function trackDriver(driverId) {
+            window.location.href = `/admin/map?driver=${driverId}`;
+        }
+
+        // Send message to driver
+        function sendMessageToDriver(driverId) {
+            const message = prompt(`Masukkan pesan untuk sopir ${driverId}:`);
+            if (message) {
+                alert(`Pesan "${message}" berhasil dikirim ke sopir ${driverId}!`);
+                // Here you would make an API call to send message to specific driver
+            }
+        }
+
+        // Logout form confirmation
         document.addEventListener('DOMContentLoaded', function() {
-            // Send Message button
-            const sendMessageBtn = document.querySelector('button:contains("Send Message")');
-            if (sendMessageBtn) {
-                sendMessageBtn.addEventListener('click', function() {
-                    sendMessageToAll();
+            // Sidebar logout form
+            const sidebarLogoutForm = document.getElementById('sidebar-logout-form');
+            if (sidebarLogoutForm) {
+                sidebarLogoutForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    if (confirm('Apakah Anda yakin ingin keluar?')) {
+                        this.submit();
+                    }
                 });
             }
-
-            // Action buttons in driver lists
-            document.addEventListener('click', function(e) {
-                if (e.target.textContent === 'Track') {
+            
+            // Header logout form (if exists)
+            const logoutForm = document.getElementById('logout-form');
+            if (logoutForm) {
+                logoutForm.addEventListener('submit', function(e) {
                     e.preventDefault();
-                    const driverId = e.target.dataset.driverId || '1';
-                    trackDriver(driverId);
-                } else if (e.target.textContent === 'Message') {
-                    e.preventDefault();
-                    const driverId = e.target.dataset.driverId || '1';
-                    sendMessageToDriver(driverId);
-                }
-            });
-
-            // Logout functionality
-            const logoutButton = document.querySelector('a[href="/logout"]');
-            if (logoutButton) {
-                logoutButton.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    if (confirm('Apakah Anda yakin ingin logout?')) {
-                        // Create form and submit
-                        const form = document.createElement('form');
-                        form.method = 'POST';
-                        form.action = '/logout';
-                        
-                        const csrfToken = document.createElement('input');
-                        csrfToken.type = 'hidden';
-                        csrfToken.name = '_token';
-                        csrfToken.value = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                        
-                        form.appendChild(csrfToken);
-                        document.body.appendChild(form);
-                        form.submit();
+                    if (confirm('Apakah Anda yakin ingin keluar?')) {
+                        this.submit();
                     }
                 });
             }
         });
 
-        function sendMessageToAll() {
-            const message = prompt('Masukkan pesan untuk semua driver:');
-            if (message) {
-                alert(`Pesan "${message}" berhasil dikirim ke semua driver!`);
-                // Here you would make an API call to send message to all drivers
+        // WhatsApp Modal Functions
+        let sopirList = [];
+        let selectedSopir = null;
+
+        async function openWhatsAppModal() {
+            document.getElementById('whatsapp-modal').classList.remove('hidden');
+            
+            // Load sopir list
+            try {
+                const response = await fetch('/admin/api/sopir-list', {
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    sopirList = data.data;
+                    const select = document.getElementById('sopir-select');
+                    select.innerHTML = '<option value="">Pilih Sopir...</option>';
+                    
+                    sopirList.forEach(sopir => {
+                        const option = document.createElement('option');
+                        option.value = sopir.id_sopir;
+                        option.textContent = `${sopir.nama_sopir} - ${sopir.plat_nomor_bus} (${sopir.no_wa || 'Tidak ada WA'})`;
+                        option.disabled = !sopir.no_wa;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading sopir list:', error);
+                alert('Gagal memuat daftar sopir');
             }
         }
 
-        function trackDriver(driverId) {
-            window.location.href = `/admin/map?driver=${driverId}`;
+        function closeWhatsAppModal() {
+            document.getElementById('whatsapp-modal').classList.add('hidden');
+            document.getElementById('whatsapp-message').value = '';
+            document.getElementById('sopir-select').value = '';
+            selectedSopir = null;
         }
 
-        function sendMessageToDriver(driverId) {
-            const message = prompt(`Masukkan pesan untuk driver ${driverId}:`);
-            if (message) {
-                alert(`Pesan "${message}" berhasil dikirim ke driver ${driverId}!`);
-                // Here you would make an API call to send message to specific driver
+        function selectSopir() {
+            const select = document.getElementById('sopir-select');
+            const sopirId = select.value;
+            selectedSopir = sopirList.find(s => s.id_sopir == sopirId);
+            
+            if (selectedSopir) {
+                document.getElementById('selected-sopir-info').innerHTML = `
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                        <p class="text-xs font-medium text-blue-900">Penerima:</p>
+                        <p class="text-sm font-semibold text-blue-900">${selectedSopir.nama_sopir}</p>
+                        <p class="text-xs text-blue-700">${selectedSopir.no_wa} • ${selectedSopir.plat_nomor_bus}</p>
+                    </div>
+                `;
+            } else {
+                document.getElementById('selected-sopir-info').innerHTML = '';
             }
         }
+
+        async function sendWhatsAppMessage() {
+            const sopirId = document.getElementById('sopir-select').value;
+            const message = document.getElementById('whatsapp-message').value.trim();
+            const sendBtn = document.getElementById('send-whatsapp-btn');
+            const statusDiv = document.getElementById('whatsapp-status');
+
+            if (!sopirId) {
+                statusDiv.innerHTML = '<p class="text-sm text-red-600">Pilih sopir terlebih dahulu</p>';
+                return;
+            }
+
+            if (!message) {
+                statusDiv.innerHTML = '<p class="text-sm text-red-600">Masukkan pesan terlebih dahulu</p>';
+                return;
+            }
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Mengirim...';
+            statusDiv.innerHTML = '<p class="text-sm text-blue-600">Mengirim pesan...</p>';
+
+            try {
+                const response = await fetch('/admin/api/send-whatsapp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        sopir_id: sopirId,
+                        message: message
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.message_id) {
+                        // Message sent successfully via API
+                        statusDiv.innerHTML = `
+                            <div class="bg-green-50 border border-green-200 rounded-lg p-3 space-y-2">
+                                <p class="text-sm text-green-800 font-medium">✅ ${data.message}</p>
+                                <p class="text-xs text-gray-600">Nomor: ${data.phone_number || data.original_number || 'N/A'}</p>
+                                <p class="text-xs text-green-700">Pesan telah dikirim langsung ke WhatsApp sopir</p>
+                                ${data.message_id ? `<p class="text-xs text-gray-500">ID Pesan: ${data.message_id}</p>` : ''}
+                            </div>
+                        `;
+                    } else if (data.whatsapp_url) {
+                        // Fallback: Show WhatsApp URL link (API not configured)
+                        statusDiv.innerHTML = `
+                            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 space-y-2">
+                                <p class="text-sm text-yellow-800 font-medium">⚠️ ${data.message}</p>
+                                <p class="text-xs text-gray-600">Nomor: ${data.phone_number || data.original_number || 'N/A'}</p>
+                                <p class="text-xs text-yellow-700 mb-2">WhatsApp API belum dikonfigurasi. Silakan buka link berikut:</p>
+                                <div class="flex gap-2">
+                                    <a 
+                                        href="${data.whatsapp_url}" 
+                                        target="_blank"
+                                        onclick="window.open('${data.whatsapp_url}', '_blank')"
+                                        class="flex-1 inline-flex items-center justify-center px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition-colors"
+                                    >
+                                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                                        </svg>
+                                        Buka WhatsApp
+                                    </a>
+                                    <button
+                                        onclick="navigator.clipboard.writeText('${data.whatsapp_url}').then(() => alert('Link berhasil disalin!'))"
+                                        class="px-3 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors"
+                                        title="Salin Link"
+                                    >
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-2">Atau konfigurasi WhatsApp Business API di .env untuk pengiriman otomatis</p>
+                            </div>
+                        `;
+                        
+                        // Auto-open WhatsApp in new tab after 1 second (only if API not configured)
+                        setTimeout(() => {
+                            window.open(data.whatsapp_url, '_blank');
+                        }, 1000);
+                    } else {
+                        statusDiv.innerHTML = `<p class="text-sm text-green-600">✅ ${data.message}</p>`;
+                    }
+                    document.getElementById('whatsapp-message').value = '';
+                    document.getElementById('sopir-select').value = '';
+                    selectedSopir = null;
+                    document.getElementById('selected-sopir-info').innerHTML = '';
+                    
+                    setTimeout(() => {
+                        closeWhatsAppModal();
+                    }, 8000);
+                } else {
+                    statusDiv.innerHTML = `<p class="text-sm text-red-600">❌ ${data.message}</p>`;
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                statusDiv.innerHTML = '<p class="text-sm text-red-600">Terjadi kesalahan saat mengirim pesan</p>';
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Kirim Pesan';
+            }
+        }
+
+        // Initialize
+        updateTime();
+        loadDriverData();
+        updateRecentActivity();
+        setInterval(updateTime, 1000);
+        setInterval(loadDriverData, 30000);
+        setInterval(updateRecentActivity, 30000);
     </script>
+
+    <!-- WhatsApp Modal -->
+    <div id="whatsapp-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+            <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-green-50 to-green-100">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center space-x-2">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+                        </svg>
+                        <h3 class="text-lg font-bold text-gray-900">Kirim Pesan WhatsApp</h3>
+                    </div>
+                    <button
+                        onclick="closeWhatsAppModal()"
+                        class="text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Pilih Sopir <span class="text-red-500">*</span>
+                    </label>
+                    <select
+                        id="sopir-select"
+                        onchange="selectSopir()"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                    >
+                        <option value="">Memuat daftar sopir...</option>
+                    </select>
+                </div>
+                <div id="selected-sopir-info"></div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        Pesan <span class="text-red-500">*</span>
+                    </label>
+                    <textarea
+                        id="whatsapp-message"
+                        rows="4"
+                        class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                        placeholder="Tulis pesan yang ingin dikirim ke sopir..."
+                    ></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Maksimal 1000 karakter</p>
+                </div>
+                <div id="whatsapp-status"></div>
+            </div>
+            <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end space-x-3">
+                <button
+                    onclick="closeWhatsAppModal()"
+                    class="px-4 py-2 text-sm text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-lg transition-colors"
+                >
+                    Batal
+                </button>
+                <button
+                    id="send-whatsapp-btn"
+                    onclick="sendWhatsAppMessage()"
+                    class="px-4 py-2 text-sm text-white bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
+                >
+                    Kirim Pesan
+                </button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

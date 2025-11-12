@@ -22,7 +22,6 @@
         "intervention/image": "^2.7",
         "endroid/qr-code": "^4.8",
         "beyondcode/laravel-websockets": "^1.14",
-        "laravel/websockets": "^1.14",
         "spatie/laravel-permission": "^5.10",
         "predis/predis": "^2.0"
     },

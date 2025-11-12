@@ -18,17 +18,34 @@ use App\Http\Controllers\PublicController;
 |
 */
 
-// Public routes
-Route::post('/login', [AuthController::class, 'login']);
-Route::post('/register-supir', [AuthController::class, 'registerSupir']);
+// Health check endpoint (for testing connectivity)
+Route::get('/health', function () {
+    return response()->json([
+        'success' => true,
+        'message' => 'Backend API is running',
+        'timestamp' => now()->toDateTimeString(),
+        'server' => request()->server('SERVER_NAME', 'unknown'),
+        'ip' => request()->ip(),
+        'host' => request()->getHost()
+    ]);
+});
+
+// Public routes (with CORS support)
+Route::middleware('cors')->group(function () {
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/register-supir', [AuthController::class, 'registerSupir']);
+});
 
 // Public API routes (no auth required) - with CORS
 Route::middleware('cors')->group(function () {
     Route::get('/supir/status', [PublicController::class, 'getFirstSopirStatus']);
-    Route::post('/supir/activate-gps', [PublicController::class, 'activateGPS']);
-    Route::post('/supir/update-location', [PublicController::class, 'updateLocation']);
-    Route::post('/supir/deactivate-gps', [PublicController::class, 'deactivateGPS']);
-    Route::put('/supir/profile', [PublicController::class, 'updateProfile']);
+    // Protected sopir routes - require authentication
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/supir/activate-gps', [PublicController::class, 'activateGPS']);
+        Route::post('/supir/update-location', [PublicController::class, 'updateLocation']);
+        Route::post('/supir/deactivate-gps', [PublicController::class, 'deactivateGPS']);
+        Route::put('/supir/profile', [PublicController::class, 'updateProfile']);
+    });
 });
 
 // Protected routes

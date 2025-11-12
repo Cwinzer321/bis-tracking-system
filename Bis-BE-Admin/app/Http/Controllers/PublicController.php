@@ -9,11 +9,19 @@ use Illuminate\Http\Request;
 
 class PublicController extends Controller
 {
-    public function getFirstSopirStatus()
+    public function getFirstSopirStatus(Request $request)
     {
         try {
-            // Get first sopir from database
-            $sopir = Sopir::with('user')->first();
+            // Try to get sopir by authenticated user first
+            $sopir = null;
+            if ($request->user()) {
+                $sopir = Sopir::where('user_id', $request->user()->id)->with('user')->first();
+            }
+            
+            // If no authenticated user or sopir not found, get first sopir
+            if (!$sopir) {
+                $sopir = Sopir::with('user')->first();
+            }
             
             if (!$sopir) {
                 return response()->json([
@@ -79,8 +87,20 @@ class PublicController extends Controller
     public function activateGPS(Request $request)
     {
         try {
-            // Get first sopir
-            $sopir = Sopir::first();
+            // Get sopir by authenticated user
+            $user = $request->user();
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User tidak terautentikasi'
+                ], 401);
+            }
+            
+            $sopir = Sopir::where('user_id', $user->id)->first();
+            if (!$sopir) {
+                // Fallback to first sopir if user sopir not found
+                $sopir = Sopir::first();
+            }
             
             if (!$sopir) {
                 return response()->json([
@@ -102,6 +122,33 @@ class PublicController extends Controller
                     'errors' => $validator->errors()
                 ], 422);
             }
+
+            // Validate coordinates are in Indonesia range
+            // Indonesia latitude range: -11 to 6, longitude range: 95 to 141
+            $lat = (float)$request->latitude;
+            $lng = (float)$request->longitude;
+            
+            if ($lat < -11 || $lat > 6 || $lng < 95 || $lng > 141) {
+                \Log::warning('GPS Activation - Coordinates outside Indonesia range', [
+                    'user_id' => $user->id,
+                    'sopir_id' => $sopir->id_sopir,
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                ]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Koordinat GPS tidak valid. Pastikan GPS aktif dan akurat. Koordinat: ' . $lat . ', ' . $lng
+                ], 422);
+            }
+            
+            // Log received coordinates for debugging
+            \Log::info('GPS Activation - Received coordinates', [
+                'user_id' => $user->id,
+                'sopir_id' => $sopir->id_sopir,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'address' => $request->address
+            ]);
 
             // Update sopir status
             $sopir->update([
@@ -129,22 +176,41 @@ class PublicController extends Controller
                 ]);
             }
 
+            // Get address from reverse geocoding if not provided
+            $address = $request->address;
+            if (empty($address) || $address === 'Lokasi saat ini') {
+                $address = $this->reverseGeocode($request->latitude, $request->longitude);
+            }
+
             // Record location
-            DriverLocation::create([
+            $driverLocation = DriverLocation::create([
                 'id_sopir' => $sopir->id_sopir,
                 'id_tracking' => $tracking->id_tracking,
-                'latitude' => $request->latitude,
-                'longitude' => $request->longitude,
-                'address' => $request->address,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'address' => $address,
                 'is_moving' => true,
                 'timestamp' => now(),
+            ]);
+
+            // Log saved coordinates for debugging
+            \Log::info('GPS Activation - Saved location', [
+                'driver_location_id' => $driverLocation->id,
+                'latitude' => $driverLocation->latitude,
+                'longitude' => $driverLocation->longitude,
+                'address' => $driverLocation->address
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'GPS berhasil diaktifkan',
                 'tracking' => $tracking,
-                'bus' => $bus
+                'bus' => $bus,
+                'location' => [
+                    'latitude' => $driverLocation->latitude,
+                    'longitude' => $driverLocation->longitude,
+                    'address' => $driverLocation->address
+                ]
             ]);
         } catch (\Exception $e) {
             // Return mock response when database is not available
@@ -181,8 +247,20 @@ class PublicController extends Controller
     public function updateLocation(Request $request)
     {
         try {
-            // Get first sopir
-            $sopir = Sopir::first();
+            // Get sopir by authenticated user
+            $user = $request->user();
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User tidak terautentikasi'
+                ], 401);
+            }
+            
+            $sopir = Sopir::where('user_id', $user->id)->first();
+            if (!$sopir) {
+                // Fallback to first sopir if user sopir not found
+                $sopir = Sopir::first();
+            }
             
             if (!$sopir || !$sopir->gps_active) {
                 return response()->json([
@@ -204,6 +282,32 @@ class PublicController extends Controller
                     'errors' => $validator->errors()
                 ], 422);
             }
+
+            // Validate coordinates are in Indonesia range
+            $lat = (float)$request->latitude;
+            $lng = (float)$request->longitude;
+            
+            if ($lat < -11 || $lat > 6 || $lng < 95 || $lng > 141) {
+                \Log::warning('GPS Update Location - Coordinates outside Indonesia range', [
+                    'user_id' => $user->id,
+                    'sopir_id' => $sopir->id_sopir,
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                ]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Koordinat GPS tidak valid. Koordinat: ' . $lat . ', ' . $lng
+                ], 422);
+            }
+            
+            // Log received coordinates for debugging
+            \Log::info('GPS Update Location - Received coordinates', [
+                'user_id' => $user->id,
+                'sopir_id' => $sopir->id_sopir,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'address' => $request->address
+            ]);
 
             $tracking = $sopir->activeTracking();
             if (!$tracking) {
@@ -227,15 +331,29 @@ class PublicController extends Controller
                 $isMoving = $distance > 0.05; // 50 meters threshold
             }
 
+            // Get address from reverse geocoding if not provided
+            $address = $request->address;
+            if (empty($address) || $address === 'Lokasi saat ini') {
+                $address = $this->reverseGeocode($request->latitude, $request->longitude);
+            }
+
             // Record location
-            DriverLocation::create([
+            $driverLocation = DriverLocation::create([
                 'id_sopir' => $sopir->id_sopir,
                 'id_tracking' => $tracking->id_tracking,
-                'latitude' => $request->latitude,
-                'longitude' => $request->longitude,
-                'address' => $request->address,
+                'latitude' => $lat,
+                'longitude' => $lng,
+                'address' => $address,
                 'is_moving' => $isMoving,
                 'timestamp' => now(),
+            ]);
+
+            // Log saved coordinates for debugging
+            \Log::info('GPS Update Location - Saved location', [
+                'driver_location_id' => $driverLocation->id,
+                'latitude' => $driverLocation->latitude,
+                'longitude' => $driverLocation->longitude,
+                'address' => $driverLocation->address
             ]);
 
             // Update sopir status based on movement
@@ -249,7 +367,12 @@ class PublicController extends Controller
                 'success' => true,
                 'message' => 'Lokasi berhasil diperbarui',
                 'is_moving' => $isMoving,
-                'status_kerja' => $statusKerja
+                'status_kerja' => $statusKerja,
+                'location' => [
+                    'latitude' => $driverLocation->latitude,
+                    'longitude' => $driverLocation->longitude,
+                    'address' => $driverLocation->address
+                ]
             ]);
         } catch (\Exception $e) {
             // Return mock response when database is not available
@@ -262,11 +385,23 @@ class PublicController extends Controller
         }
     }
 
-    public function deactivateGPS()
+    public function deactivateGPS(Request $request)
     {
         try {
-            // Get first sopir
-            $sopir = Sopir::first();
+            // Get sopir by authenticated user
+            $user = $request->user();
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User tidak terautentikasi'
+                ], 401);
+            }
+            
+            $sopir = Sopir::where('user_id', $user->id)->first();
+            if (!$sopir) {
+                // Fallback to first sopir if user sopir not found
+                $sopir = Sopir::first();
+            }
             
             if (!$sopir) {
                 return response()->json([
@@ -307,13 +442,20 @@ class PublicController extends Controller
     public function updateProfile(Request $request)
     {
         try {
-            // Get first sopir
-            $sopir = Sopir::first();
+            // Get sopir by authenticated user
+            $user = $request->user();
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'User tidak terautentikasi'
+                ], 401);
+            }
             
+            $sopir = Sopir::where('user_id', $user->id)->first();
             if (!$sopir) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Tidak ada data sopir ditemukan'
+                    'message' => 'Data sopir tidak ditemukan'
                 ], 404);
             }
 
@@ -381,5 +523,42 @@ class PublicController extends Controller
         $c = 2 * atan2(sqrt($a), sqrt(1-$a));
 
         return $earthRadius * $c;
+    }
+
+    /**
+     * Reverse geocode coordinates to address using Nominatim API
+     */
+    private function reverseGeocode($latitude, $longitude)
+    {
+        try {
+            $url = "https://nominatim.openstreetmap.org/reverse?format=json&lat={$latitude}&lon={$longitude}&zoom=18&addressdetails=1";
+            
+            $ch = curl_init();
+            curl_setopt($ch, CURLOPT_URL, $url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_USERAGENT, 'BIS Tracking System');
+            curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+            
+            if ($httpCode === 200 && $response) {
+                $data = json_decode($response, true);
+                if (isset($data['display_name'])) {
+                    return $data['display_name'];
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::warning('Reverse geocoding failed', [
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+                'error' => $e->getMessage()
+            ]);
+        }
+        
+        // Fallback: return coordinates as address
+        return "Lat: {$latitude}, Lng: {$longitude}";
     }
 }

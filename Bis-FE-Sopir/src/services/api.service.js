@@ -1,5 +1,6 @@
-const API_BASE_URL =
-  process.env.REACT_APP_API_URL || "http://localhost:8000/api";
+import { API_BASE_URL as CONFIG_API_BASE_URL } from '../config/api';
+
+const API_BASE_URL = CONFIG_API_BASE_URL;
 
 class ApiService {
   constructor() {

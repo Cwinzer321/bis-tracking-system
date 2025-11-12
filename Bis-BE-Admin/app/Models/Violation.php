@@ -33,7 +33,7 @@ class Violation extends Model
         return $this->belongsTo(Sopir::class, 'id_sopir');
     }
 
-    // Relationship dengan Tracking
+    // Relationship dengan Tracking (nullable)
     public function tracking()
     {
         return $this->belongsTo(Tracking::class, 'id_tracking');

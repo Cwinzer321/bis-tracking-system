@@ -12,18 +12,18 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Create admin user
+        // Create admin user (username must have uppercase, password must meet criteria)
         $admin = User::create([
             'name' => 'Administrator',
-            'username' => 'admin',
+            'username' => 'Admin', // Username dengan huruf besar
             'email' => 'admin@bis-tracking.com',
-            'password' => Hash::make('admin123'),
+            'password' => Hash::make('Admin123!'), // Password: Admin123! (memenuhi semua kriteria)
             'role' => 'admin',
             'status' => 'active',
             'no_wa' => '081234567890',
         ]);
 
-        $this->command->info('Admin user created: admin / admin123');
+        $this->command->info('Admin user created: Admin / Admin123!');
 
         // Create sample sopir users
         $sopirData = [
@@ -150,7 +150,7 @@ class UserSeeder extends Seeder
 
         $this->command->info('✅ Database seeded successfully!');
         $this->command->info('📋 Login Credentials:');
-        $this->command->info('   Admin: admin / admin123');
+        $this->command->info('   Admin: Admin / Admin123!');
         $this->command->info('   Sopir: budi_santoso / sopir123');
         $this->command->info('   Sopir: siti_rahayu / sopir123');
         $this->command->info('   Sopir: ahmad_wijaya / sopir123');

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test API Connection</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <h1>Test API Connection</h1>
+    <p>Current URL: <strong id="currentUrl"></strong></p>
+    <p>Detected API URL: <strong id="apiUrl"></strong></p>
+    
+    <div>
+        <button onclick="testHealth()">Test Health Check (GET)</button>
+        <button onclick="testLogin()">Test Login (POST)</button>
+    </div>
+    
+    <div id="result"></div>
+
+    <script>
+        // Auto-detect API URL
+        const hostname = window.location.hostname;
+        const protocol = window.location.protocol;
+        const apiBaseUrl = hostname !== 'localhost' && hostname !== '127.0.0.1' 
+            ? `${protocol}//${hostname}:8000/api`
+            : 'http://localhost:8000/api';
+        
+        document.getElementById('currentUrl').textContent = window.location.href;
+        document.getElementById('apiUrl').textContent = apiBaseUrl;
+        
+        function showResult(message, isError = false) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result ' + (isError ? 'error' : 'success');
+            resultDiv.textContent = message;
+        }
+        
+        async function testHealth() {
+            showResult('Testing health endpoint...', false);
+            try {
+                const response = await fetch(`${apiBaseUrl}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    mode: 'cors'
+                });
+                
+                const data = await response.json();
+                showResult(`✅ SUCCESS!\nStatus: ${response.status}\nResponse:\n${JSON.stringify(data, null, 2)}`, false);
+            } catch (error) {
+                showResult(`❌ ERROR!\n${error.message}\n\nMake sure:\n1. Backend is running: php artisan serve --host=0.0.0.0 --port=8000\n2. You're on the same WiFi network`, true);
+            }
+        }
+        
+        async function testLogin() {
+            showResult('Testing login endpoint...', false);
+            try {
+                const response = await fetch(`${apiBaseUrl}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: 'test',
+                        password: 'test'
+                    }),
+                    mode: 'cors'
+                });
+                
+                const data = await response.json();
+                if (response.ok) {
+                    showResult(`✅ REQUEST SENT!\nStatus: ${response.status}\nNote: This will fail because credentials are wrong, but it proves the connection works!\nResponse:\n${JSON.stringify(data, null, 2)}`, false);
+                } else {
+                    showResult(`✅ CONNECTION WORKS!\nStatus: ${response.status}\nResponse:\n${JSON.stringify(data, null, 2)}\n\nNote: Login failed because credentials are wrong, but the connection is successful!`, false);
+                }
+            } catch (error) {
+                showResult(`❌ CONNECTION ERROR!\n${error.message}\n\nPossible issues:\n1. Backend not running\n2. Firewall blocking port 8000\n3. Different WiFi network\n4. CORS configuration`, true);
+            }
+        }
+    </script>
+</body>
+</html>
+

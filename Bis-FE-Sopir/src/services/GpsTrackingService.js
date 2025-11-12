@@ -1,6 +1,8 @@
+import { API_BASE_URL } from '../config/api';
+
 class GpsTrackingService {
   constructor() {
-    this.baseURL = 'http://localhost:8000/api';
+    this.baseURL = API_BASE_URL;
     this.token = localStorage.getItem('token');
   }
 

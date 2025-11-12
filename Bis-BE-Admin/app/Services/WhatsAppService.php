@@ -11,11 +11,13 @@ class WhatsAppService
 {
     private $apiUrl;
     private $apiToken;
+    private $phoneNumberId;
 
     public function __construct()
     {
-        $this->apiUrl = config('whatsapp.api_url', 'https://api.whatsapp.com/send');
+        $this->apiUrl = config('whatsapp.api_url', 'https://graph.facebook.com/v17.0');
         $this->apiToken = config('whatsapp.api_token');
+        $this->phoneNumberId = config('whatsapp.phone_number_id');
     }
 
     public function sendViolationWarning(Violation $violation)
@@ -48,35 +50,193 @@ class WhatsAppService
     public function sendMessage($phoneNumber, $message)
     {
         // Format phone number (remove + and add 62 for Indonesia)
-        $phoneNumber = $this->formatPhoneNumber($phoneNumber);
-
-        try {
-            // Using WhatsApp Business API or third-party service
-            $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $this->apiToken,
-                'Content-Type' => 'application/json',
-            ])->post($this->apiUrl . '/messages', [
-                'to' => $phoneNumber,
-                'type' => 'text',
-                'text' => [
-                    'body' => $message
-                ]
-            ]);
-
-            if ($response->successful()) {
-                return [
-                    'success' => true,
-                    'message' => 'Message sent successfully',
-                    'data' => $response->json()
-                ];
-            }
-
+        $formattedNumber = $this->formatPhoneNumber($phoneNumber);
+        
+        if (!$formattedNumber) {
             return [
                 'success' => false,
-                'message' => 'Failed to send message: ' . $response->body()
+                'message' => 'Nomor WhatsApp tidak valid'
+            ];
+        }
+
+        Log::info('WhatsApp sendMessage called', [
+            'original_number' => $phoneNumber,
+            'formatted_number' => $formattedNumber,
+            'message_length' => strlen($message)
+        ]);
+
+        try {
+            // Check if WhatsApp Business API is properly configured
+            if ($this->apiToken && $this->phoneNumberId && $this->apiUrl) {
+                // Detect API provider based on URL
+                $isMetaApi = str_contains($this->apiUrl, 'graph.facebook.com') || str_contains($this->apiUrl, 'facebook.com');
+                $isWati = str_contains($this->apiUrl, 'wati.io');
+                $isChatAPI = str_contains($this->apiUrl, 'chatapi.com');
+                $isWhapi = str_contains($this->apiUrl, 'whapi');
+                
+                // Try using WhatsApp Business API (Graph API) - Meta/Facebook
+                if ($isMetaApi) {
+                    try {
+                        $endpoint = "{$this->apiUrl}/{$this->phoneNumberId}/messages";
+                        
+                        $payload = [
+                            'messaging_product' => 'whatsapp',
+                            'to' => $formattedNumber,
+                            'type' => 'text',
+                            'text' => [
+                                'body' => $message
+                            ]
+                        ];
+
+                        Log::info('Sending WhatsApp message via Meta API', [
+                            'endpoint' => $endpoint,
+                            'phone' => $formattedNumber
+                        ]);
+
+                        $response = Http::withHeaders([
+                            'Authorization' => 'Bearer ' . $this->apiToken,
+                            'Content-Type' => 'application/json',
+                        ])->post($endpoint, $payload);
+
+                        $responseData = $response->json();
+                        
+                        if ($response->successful()) {
+                            Log::info('WhatsApp Meta API message sent successfully', [
+                                'phone' => $formattedNumber,
+                                'message_id' => $responseData['messages'][0]['id'] ?? null
+                            ]);
+                            return [
+                                'success' => true,
+                                'message' => 'Pesan berhasil dikirim ke sopir',
+                                'message_id' => $responseData['messages'][0]['id'] ?? null,
+                                'data' => $responseData
+                            ];
+                        } else {
+                            $errorMessage = $responseData['error']['message'] ?? $response->body();
+                            Log::error('WhatsApp Meta API failed', [
+                                'status' => $response->status(),
+                                'error' => $errorMessage
+                            ]);
+                            // Continue to fallback
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('WhatsApp Meta API exception', [
+                            'error' => $e->getMessage()
+                        ]);
+                        // Continue to fallback
+                    }
+                }
+                // Try using Wati.io API
+                elseif ($isWati) {
+                    try {
+                        $endpoint = "{$this->apiUrl}/sendTemplateMessage";
+                        
+                        $payload = [
+                            'phone' => $formattedNumber,
+                            'messageText' => $message
+                        ];
+
+                        $response = Http::withHeaders([
+                            'Authorization' => 'Bearer ' . $this->apiToken,
+                            'Content-Type' => 'application/json',
+                        ])->post($endpoint, $payload);
+
+                        if ($response->successful()) {
+                            return [
+                                'success' => true,
+                                'message' => 'Pesan berhasil dikirim ke sopir',
+                                'data' => $response->json()
+                            ];
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('WhatsApp Wati API exception', ['error' => $e->getMessage()]);
+                    }
+                }
+                // Try using ChatAPI
+                elseif ($isChatAPI) {
+                    try {
+                        $endpoint = "{$this->apiUrl}/sendMessage";
+                        
+                        $payload = [
+                            'phone' => $formattedNumber,
+                            'body' => $message
+                        ];
+
+                        $response = Http::withHeaders([
+                            'X-Instance-Id' => $this->phoneNumberId,
+                            'X-Token' => $this->apiToken,
+                            'Content-Type' => 'application/json',
+                        ])->post($endpoint, $payload);
+
+                        if ($response->successful()) {
+                            return [
+                                'success' => true,
+                                'message' => 'Pesan berhasil dikirim ke sopir',
+                                'data' => $response->json()
+                            ];
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('WhatsApp ChatAPI exception', ['error' => $e->getMessage()]);
+                    }
+                }
+                // Try using Whapi
+                elseif ($isWhapi) {
+                    try {
+                        $endpoint = "{$this->apiUrl}/messages";
+                        
+                        $payload = [
+                            'to' => $formattedNumber,
+                            'body' => $message
+                        ];
+
+                        $response = Http::withHeaders([
+                            'Authorization' => 'Bearer ' . $this->apiToken,
+                            'Content-Type' => 'application/json',
+                        ])->post($endpoint, $payload);
+
+                        if ($response->successful()) {
+                            return [
+                                'success' => true,
+                                'message' => 'Pesan berhasil dikirim ke sopir',
+                                'data' => $response->json()
+                            ];
+                        }
+                    } catch (\Exception $e) {
+                        Log::error('WhatsApp Whapi exception', ['error' => $e->getMessage()]);
+                    }
+                }
+            } else {
+                Log::info('WhatsApp API not configured, using Web link', [
+                    'has_token' => !empty($this->apiToken),
+                    'has_phone_id' => !empty($this->phoneNumberId),
+                    'api_url' => $this->apiUrl
+                ]);
+            }
+
+            // Fallback: Return WhatsApp Web link for manual sending
+            // This is more reliable and doesn't require API setup
+            $encodedMessage = urlencode($message);
+            $whatsappUrl = "https://wa.me/{$formattedNumber}?text={$encodedMessage}";
+            
+            Log::info('WhatsApp link generated', [
+                'url' => $whatsappUrl,
+                'phone' => $formattedNumber
+            ]);
+            
+            return [
+                'success' => true,
+                'message' => 'Link WhatsApp telah dibuat',
+                'whatsapp_url' => $whatsappUrl,
+                'phone_number' => $formattedNumber,
+                'original_number' => $phoneNumber,
+                'note' => 'Klik tombol untuk membuka WhatsApp dengan pesan terisi'
             ];
 
         } catch (\Exception $e) {
+            Log::error('WhatsApp service error', [
+                'error' => $e->getMessage(),
+                'phone' => $phoneNumber
+            ]);
             return [
                 'success' => false,
                 'message' => 'Service error: ' . $e->getMessage()
@@ -116,8 +276,16 @@ class WhatsAppService
 
     private function formatPhoneNumber($phoneNumber)
     {
-        // Remove all non-numeric characters
+        if (empty($phoneNumber)) {
+            return null;
+        }
+
+        // Remove all non-numeric characters (keep only digits)
         $phoneNumber = preg_replace('/[^0-9]/', '', $phoneNumber);
+        
+        if (empty($phoneNumber)) {
+            return null;
+        }
         
         // Remove leading 0 and add 62 for Indonesia
         if (substr($phoneNumber, 0, 1) === '0') {
